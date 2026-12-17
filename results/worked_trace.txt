@@ -1,0 +1,81 @@
+Worked trace: student 0, true level = low, adaptive assistant, one item across 4 blocks
+
+[soar] block 1 | Q23 oscilloscope: How do I save a screenshot?
+  steps: insert usb drive > press save > choose image format > confirm
+  student  step 0: tie impasse -> subgoal, 4 evaluations -> op3, chunk built (1.15s)
+  student  step 1: tie impasse -> subgoal, 3 evaluations -> op1, chunk built (1.05s)
+  student  step 2: tie impasse -> subgoal, 3 evaluations -> op0, chunk built (1.05s)
+  student  step 3: tie impasse -> subgoal, 4 evaluations -> op3, chunk built (1.15s)
+  answer correct=False  first_rt=1.15s
+  assistant estimated level=low (acc=0.17) -> elaborated
+  feedback=elaborated  learning={'repaired_steps': [0, 1, 2, 3]}
+
+[soar] block 2 | Q23 oscilloscope: How do I save a screenshot?
+  steps: insert usb drive > press save > choose image format > confirm
+  student  step 0: chunk fires -> op0 (0.75s)
+  student  step 1: chunk fires -> op0 (0.75s)
+  student  step 2: chunk fires -> op0 (0.75s)
+  student  step 3: chunk fires -> op0 (0.75s)
+  answer correct=True  first_rt=0.75s
+  assistant estimated level=mid (acc=0.67, median first_rt=0.75s) -> hint
+  feedback=hint  learning={'repaired_steps': []}
+
+[soar] block 3 | Q23 oscilloscope: How do I save a screenshot?
+  steps: insert usb drive > press save > choose image format > confirm
+  student  step 0: chunk fires -> op0 (0.75s)
+  student  step 1: chunk fires -> op0 (0.75s)
+  student  step 2: chunk fires -> op0 (0.75s)
+  student  step 3: chunk fires -> op0 (0.75s)
+  answer correct=True  first_rt=0.75s
+  assistant estimated level=high (acc=0.83, median first_rt=0.75s) -> verification
+  feedback=verification  learning={'repaired_steps': []}
+
+[soar] block 4 | Q23 oscilloscope: How do I save a screenshot?
+  steps: insert usb drive > press save > choose image format > confirm
+  student  step 0: chunk fires -> op0 (0.75s)
+  student  step 1: chunk fires -> op0 (0.75s)
+  student  step 2: chunk fires -> op0 (0.75s)
+  student  step 3: chunk fires -> op0 (0.75s)
+  answer correct=True  first_rt=0.75s
+  assistant estimated level=mid (acc=0.67, median first_rt=0.75s) -> hint
+  feedback=hint  learning={'repaired_steps': []}
+
+[actr] block 1 | Q19 oscilloscope: How do I set the trigger?
+  steps: select trigger source > set edge type > adjust trigger level > choose mode
+  student  step 0: A=-inf retrieval failure -> guess rt=2.60s ok=False
+  student  step 1: A=-3.24 retrieved rt=1.88s ok=True
+  student  step 2: A=-4.01 retrieval failure -> guess rt=2.60s ok=False
+  student  step 3: A=-2.69 retrieval failure -> guess rt=2.60s ok=True
+  answer correct=False  first_rt=2.60s
+  assistant estimated level=mid (too few episodes -> default mid) -> hint
+  feedback=hint  learning={'presented_steps': [0]}
+
+[actr] block 2 | Q19 oscilloscope: How do I set the trigger?
+  steps: select trigger source > set edge type > adjust trigger level > choose mode
+  student  step 0: A=-2.87 retrieved rt=1.48s ok=True
+  student  step 1: A=-2.38 retrieved rt=1.14s ok=True
+  student  step 2: A=-4.06 retrieval failure -> guess rt=2.60s ok=True
+  student  step 3: A=-2.77 retrieved rt=1.40s ok=True
+  answer correct=True  first_rt=1.48s
+  assistant estimated level=high (acc=0.83, median first_rt=1.17s) -> verification
+  feedback=verification  learning={'presented_steps': [0, 1, 2, 3]}
+
+[actr] block 3 | Q19 oscilloscope: How do I set the trigger?
+  steps: select trigger source > set edge type > adjust trigger level > choose mode
+  student  step 0: A=-1.33 retrieved rt=0.79s ok=True
+  student  step 1: A=-1.21 retrieved rt=0.77s ok=True
+  student  step 2: A=-2.08 retrieved rt=1.00s ok=True
+  student  step 3: A=-1.29 retrieved rt=0.78s ok=True
+  answer correct=True  first_rt=0.79s
+  assistant estimated level=high (acc=1.00, median first_rt=0.76s) -> verification
+  feedback=verification  learning={'presented_steps': [0, 1, 2, 3]}
+
+[actr] block 4 | Q19 oscilloscope: How do I set the trigger?
+  steps: select trigger source > set edge type > adjust trigger level > choose mode
+  student  step 0: A=-0.95 retrieved rt=0.73s ok=True
+  student  step 1: A=-0.86 retrieved rt=0.72s ok=True
+  student  step 2: A=-1.25 retrieved rt=0.77s ok=True
+  student  step 3: A=-0.91 retrieved rt=0.72s ok=True
+  answer correct=True  first_rt=0.73s
+  assistant estimated level=high (acc=1.00, median first_rt=0.72s) -> verification
+  feedback=verification  learning={'presented_steps': [0, 1, 2, 3]}

@@ -1,0 +1,7 @@
+arch,level,largest_drop_share,n_student_items
+actr,high,0.735,818
+actr,low,0.796,1398
+actr,mid,0.789,1277
+soar,high,0.991,856
+soar,low,1.0,830
+soar,mid,1.0,793

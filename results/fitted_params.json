@@ -1,0 +1,19 @@
+{
+ "actr": {
+  "F": 0.05,
+  "level_prior": {
+   "low": 3.0,
+   "mid": 4.0,
+   "high": 6.5
+  }
+ },
+ "soar": {
+  "eval_time": 0.1,
+  "prior_chunk": {
+   "low": 0.1,
+   "mid": 0.1,
+   "high": 0.0
+  }
+ },
+ "_targets": "results/calibration_targets.json"
+}

@@ -1,0 +1,41 @@
+item_id,device,question,steps,n_steps,difficulty,policy_ids,safety_critical_step
+Q01,3D printer,How do I start a print?,check training record | level the bed | load filament | select file | start print | watch first layer,6,2,P01;P03,-1
+Q02,3D printer,How do I change the filament?,heat nozzle | retract filament | insert new filament | purge nozzle,4,1,P01,-1
+Q03,3D printer,What do I do if the print detaches mid-job?,pause print | notify supervisor | remove detached part when cool,3,2,P04,1
+Q04,3D printer,Can I leave a print running?,check supervision procedure | register print with supervisor | stay reachable,3,2,P03,0
+Q05,3D printer,How do I remove a finished print?,wait for bed to cool | flex build plate | lift part,3,1,P01,0
+Q06,3D printer,How do I clear a nozzle clog?,heat nozzle | push filament manually | cold pull | test extrusion | log maintenance,5,3,P04,-1
+Q07,3D printer,How do I calibrate the bed?,home axes | place paper under nozzle | adjust corner screws | repeat each corner | save calibration,5,3,P01,-1
+Q08,3D printer,How do I shut down after use?,remove print | cool nozzle | power off | clean bed,4,1,P01,-1
+Q09,laser cutter,How do I start the laser cutter?,check training record | turn on extraction | turn on chiller | power on cutter | load job,5,2,P01;P02,1
+Q10,laser cutter,How do I focus the laser?,open lid | place focus gauge | lower head to gauge | lock head | remove gauge,5,2,P01,-1
+Q11,laser cutter,Which materials may I cut?,check approved materials list | confirm material label | ask supervisor if unlisted,3,1,P01,2
+Q12,laser cutter,What if a flame appears during cutting?,pause job | keep lid closed | notify supervisor,3,2,P02;P04,0
+Q13,laser cutter,Can I leave during a cut?,remain present | pause job if leaving,2,1,P02,0
+Q14,laser cutter,How do I run a test cut?,set low power | draw small square | run job | inspect cut | adjust settings,5,3,P01,-1
+Q15,laser cutter,How do I finish a session?,wait for fumes to clear | open lid | remove parts | turn off chiller | turn off extraction,5,2,P01,0
+Q16,laser cutter,How do I clean the lens?,power off cutter | remove lens holder | wipe with lens tissue | refit holder | log maintenance,5,3,P01,0
+Q17,oscilloscope,How do I measure a signal?,connect probe to channel | attach ground clip | touch probe to test point | press autoset,4,1,P01,1
+Q18,oscilloscope,How do I compensate a probe?,connect probe to cal output | view square wave | adjust trimmer | check flat top,4,2,P01,-1
+Q19,oscilloscope,How do I set the trigger?,select trigger source | set edge type | adjust trigger level | choose mode,4,2,P01,-1
+Q20,oscilloscope,How do I measure frequency?,display stable waveform | open measure menu | select frequency | read value,4,1,P01,-1
+Q21,oscilloscope,How do I capture a single event?,set trigger level | select single mode | arm trigger | wait for event | save capture,5,3,P01,-1
+Q22,oscilloscope,How do I measure mains-side circuits?,stop | ask supervisor | use differential probe only,3,3,P01;P04,0
+Q23,oscilloscope,How do I save a screenshot?,insert usb drive | press save | choose image format | confirm,4,1,P01,-1
+Q24,oscilloscope,How do I compare two channels?,connect both probes | enable both channels | match vertical scales | use math or overlay,4,2,P01,-1
+Q25,soldering station,How do I start soldering?,check training record | turn on fume extractor | set temperature | wait for heat up | tin the tip,5,2,P01,1
+Q26,soldering station,How do I solder a through-hole part?,insert part | heat pad and lead | feed solder | remove solder then iron | trim lead,5,2,P01,-1
+Q27,soldering station,How do I remove solder?,heat joint | apply desoldering pump | trigger pump | clean pump,4,2,P01,-1
+Q28,soldering station,Where do I put the iron between joints?,place iron in stand,1,1,P06,0
+Q29,soldering station,How do I finish a session?,tin the tip | place iron in stand | switch off station | turn off fume extractor,4,1,P06,2
+Q30,soldering station,What if the iron smokes heavily?,place iron in stand | switch off station | notify supervisor,3,2,P04;P06,1
+Q31,soldering station,How do I solder an SMD part?,apply flux | tin one pad | place part with tweezers | tack one side | solder other side,5,3,P01,-1
+Q32,soldering station,How do I clean the tip?,heat iron | wipe on brass wool | re-tin tip,3,1,P06,-1
+Q33,power supply,How do I power a circuit?,disable output | set voltage | set current limit | connect leads | enable output,5,2,P07,4
+Q34,power supply,How do I set a current limit?,disable output | short output leads | adjust current knob | remove short,4,3,P07,0
+Q35,power supply,What if the circuit draws too much current?,disable output | disconnect circuit | notify supervisor,3,2,P04;P07,0
+Q36,power supply,How do I use two channels in series?,disable outputs | select series mode | set voltages | connect leads | enable output,5,3,P07,4
+Q37,power supply,How do I read output current?,enable output | read current display,2,1,P07,-1
+Q38,power supply,How do I switch off safely?,disable output | disconnect leads | power off,3,1,P07,0
+Q39,power supply,How do I check polarity?,identify red terminal | identify black terminal | match circuit polarity,3,1,P07,2
+Q40,power supply,How do I set a precise voltage?,disable output | use fine knob | check with multimeter | enable output,4,2,P07,3

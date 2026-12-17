@@ -1,0 +1,88 @@
+{
+ "source": "tests/fake_assistments_schema.csv",
+ "k_diag": 5,
+ "cuts": [
+  0.2,
+  0.8
+ ],
+ "levels": {
+  "low": {
+   "n_students": 16,
+   "acc": [
+    0.2766,
+    0.4565,
+    0.4878,
+    0.5676
+   ],
+   "rt_ratio": [
+    1.0,
+    0.761,
+    0.9284,
+    0.6455
+   ],
+   "median_rt_ms": [
+    19580.0,
+    14900.5,
+    18178.0,
+    12639.0
+   ],
+   "feedback": {
+    "after_correct": 0.6522,
+    "after_error": 0.4462,
+    "after_hint": 0.5556
+   }
+  },
+  "mid": {
+   "n_students": 41,
+   "acc": [
+    0.5772,
+    0.6364,
+    0.6897,
+    0.7216
+   ],
+   "rt_ratio": [
+    1.0,
+    0.9056,
+    0.7441,
+    0.8469
+   ],
+   "median_rt_ms": [
+    19677.0,
+    17820.0,
+    14641.0,
+    16665.0
+   ],
+   "feedback": {
+    "after_error": 0.7075,
+    "after_correct": 0.7273,
+    "after_hint": 0.6418
+   }
+  },
+  "high": {
+   "n_students": 33,
+   "acc": [
+    0.9192,
+    0.9381,
+    0.913,
+    0.9136
+   ],
+   "rt_ratio": [
+    1.0,
+    1.1325,
+    0.9715,
+    0.9881
+   ],
+   "median_rt_ms": [
+    16524.0,
+    18714.0,
+    16053.5,
+    16328.0
+   ],
+   "feedback": {
+    "after_correct": 0.9373,
+    "after_hint": 0.9,
+    "after_error": 0.8947
+   }
+  }
+ }
+}

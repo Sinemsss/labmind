@@ -1,0 +1,7 @@
+policy_id,text,status
+P01,Equipment-specific training is required before operating any device.,current
+P02,A laser-cutter operator must remain present; the interlock is never bypassed.,current
+P03,A 3D printer runs only under the approved supervision procedure.,current
+P04,"If a device behaves unexpectedly, stop if safe and notify the supervisor.",current
+P06,Hot tools are returned to their stand and switched off after use.,current
+P07,Supply output is enabled only after voltage and current limits are set.,current

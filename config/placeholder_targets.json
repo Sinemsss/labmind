@@ -1,0 +1,9 @@
+{
+ "source": "PLACEHOLDER - assumed shapes, NOT data. Replace by running src/assistments_preprocess.py on the real ASSISTments file.",
+ "note": "Assumed: level ordering of first-attempt accuracy and a power-law-like decrease of response time with practice (Newell & Rosenbloom, 1981). Values are illustrative.",
+ "levels": {
+  "low":  {"acc": [0.25, 0.35, 0.42, 0.48], "rt_ratio": [1.0, 0.80, 0.70, 0.65]},
+  "mid":  {"acc": [0.50, 0.60, 0.66, 0.70], "rt_ratio": [1.0, 0.80, 0.70, 0.65]},
+  "high": {"acc": [0.80, 0.85, 0.88, 0.90], "rt_ratio": [1.0, 0.80, 0.70, 0.65]}
+ }
+}

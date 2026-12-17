@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+# raw ASSISTments file is not redistributed; download it from the dataset page
+skill_builder_data*.csv
+report/*.pdf
+report/page-*.jpg
