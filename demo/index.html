@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabMind demo</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #5c5c5c;
+  --grid: #e7e7e7; --axis: #c2c2c2; --line: #dcdcdc; --wash: #f1f1f1;
+  --soar: #257de0; --actr: #f47230; --real: #00b894;
+  --good: #006c10; --good-bg: #e8f5ea; --bad: #b52627; --bad-bg: #fcebeb;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--soar); outline-offset: 2px; }
+[hidden] { display: none !important; }
+header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1320px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 32px; flex-wrap: wrap; }
+.brand { font-weight: 700; font-size: 22px; padding: 12px 0; }
+.tabs { display: flex; gap: 4px; align-self: stretch; flex-wrap: wrap; }
+.tabs button { border: 0; background: none; padding: 14px 14px 11px; border-bottom: 3px solid transparent; color: var(--ink2); }
+.tabs button[aria-selected=true] { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+main { max-width: 1320px; margin: 0 auto; padding: 14px 24px 40px; }
+h1 { font-size: 26px; line-height: 1.25; margin: 0 0 4px; text-wrap: balance; }
+h2 { font-size: 18px; margin: 0 0 10px; }
+h3 { font-size: 16px; margin: 0; }
+p { margin: 0 0 10px; }
+.lead { color: var(--ink2); margin-bottom: 12px; }
+.small { font-size: 15px; color: var(--ink2); }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-bottom: 16px; }
+.controls label { display: flex; align-items: center; gap: 8px; color: var(--ink2); }
+select, input[type=number] { background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 6px 8px; color: var(--ink); }
+input[type=number] { width: 68px; }
+.btn { border: 1px solid var(--axis); background: var(--surface); border-radius: 6px; padding: 8px 16px; }
+.btn:hover { background: var(--wash); }
+.btn.main { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+.btn.main:hover { background: #3a3a3a; }
+.btn:disabled { opacity: .45; cursor: default; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; min-width: 0; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.live { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: start; }
+
+/* live question */
+.device { color: var(--ink2); }
+.question { font-size: 25px; font-weight: 600; line-height: 1.25; margin: 2px 0 14px; }
+.picked { list-style: none; margin: 0 0 12px; padding: 0; }
+.picked li { display: flex; gap: 10px; padding: 5px 0; }
+.picked .n { color: var(--ink2); min-width: 1.4em; }
+.opts { display: grid; gap: 8px; }
+.opts button { text-align: left; padding: 12px 14px; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface); font-size: 18px; }
+.opts button:hover { background: var(--wash); border-color: var(--ink); }
+.opts kbd { font: inherit; color: var(--ink2); margin-right: 10px; }
+.result { border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; }
+.result.ok { background: var(--good-bg); } .result.no { background: var(--bad-bg); }
+.result b { display: block; font-size: 19px; }
+.alert { border: 2px solid var(--bad); border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; }
+.alert b { color: var(--bad); }
+.steps { margin: 6px 0 0; padding-left: 1.5em; }
+.steps li { padding: 2px 0; }
+.mark-ok { color: var(--good); font-weight: 600; } .mark-no { color: var(--bad); font-weight: 600; }
+
+/* assistant memory */
+.cycle { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0 0 10px; padding: 0; }
+.cycle li { padding: 4px 10px; border-radius: 6px; background: var(--wash); color: var(--ink2); font-size: 15px; transition: background .2s, color .2s; }
+.cycle li.on { background: var(--ink); color: #fff; }
+.mem { border-top: 1px solid var(--line); padding: 8px 0; transition: opacity .2s; }
+.mem:last-child { padding-bottom: 0; }
+.mem header { all: unset; display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px; flex-wrap: wrap; }
+.mem.wait .body { opacity: .35; }
+.kv { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 2px 14px; margin: 0; }
+.kv dt { color: var(--ink2); } .kv dd { margin: 0; font-weight: 600; }
+.eps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.ep { border-radius: 6px; padding: 5px 4px; text-align: center; font-size: 14px; background: var(--wash); color: var(--ink2); min-height: 50px; }
+.ep.ok { background: var(--good-bg); color: var(--good); } .ep.no { background: var(--bad-bg); color: var(--bad); }
+.ep b { display: block; }
+.rules { list-style: none; margin: 0; padding: 0; }
+.rules li { padding: 2px 10px; border-left: 3px solid transparent; color: var(--ink2); }
+.rules li.fired { border-color: var(--ink); background: var(--wash); color: var(--ink); font-weight: 600; }
+
+/* simulated students */
+#models .controls { position: sticky; top: 0; z-index: 3; background: var(--page); padding: 8px 0; margin-bottom: 4px; gap: 10px 14px; }
+#m-item { width: 250px; }
+.who { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; font-weight: 400; color: var(--ink2); font-size: 15px; }
+th, td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.act { position: relative; height: 8px; border-radius: 4px; background: #fde0d1; margin-top: 7px; min-width: 90px; }
+.act i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--actr); }
+.act u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.say { background: var(--wash); border-radius: 6px; padding: 10px 12px; margin: 12px 0 0; }
+.gap { margin-top: 16px; }
+
+/* charts */
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; color: var(--ink2); margin-bottom: 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink2); font-size: 14px; font-variant-numeric: tabular-nums; }
+.chart text.v { fill: var(--ink); font-weight: 600; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 7px 10px; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; z-index: 2; }
+.tip div { display: flex; align-items: center; gap: 7px; }
+details { margin-top: 10px; font-size: 15px; } summary { cursor: pointer; color: var(--ink2); }
+.scroll { overflow-x: auto; }
+@media (max-width: 900px) { .two, .live { grid-template-columns: minmax(0, 1fr); } .bar { gap: 8px 24px; } .brand { padding: 10px 0 0; } }
+@media (max-width: 480px) { .kv { grid-template-columns: auto 1fr; } main, .bar { padding-left: 16px; padding-right: 16px; } .tabs button { padding: 10px 8px 8px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand">LabMind</div>
+  <div class="tabs" role="tablist" aria-label="Demo bölümleri">
+    <button role="tab" id="t-live" aria-controls="live">1. Canlı asistan</button>
+    <button role="tab" id="t-models" aria-controls="models">2. Soar ve ACT-R</button>
+    <button role="tab" id="t-results" aria-controls="results">3. Sonuçlar</button>
+  </div>
+</div></header>
+<main>
+  <section id="live" role="tabpanel" aria-labelledby="t-live">
+    <h1>Öğrenci sizsiniz, asistan seviyenizi tahmin ediyor</h1>
+    <p class="lead">Adımları doğru sırayla seçin. Asistan son cevaplarınıza bakarak ne kadar ayrıntılı geri bildirim vereceğine karar verir.</p>
+    <div class="controls">
+      <label>Geçmiş cevaplar
+        <select id="preset"><option value="none">Boş</option><option value="low">Örnek: zorlanan öğrenci</option><option value="mid">Örnek: orta öğrenci</option><option value="high">Örnek: iyi öğrenci</option></select></label>
+      <label>Soru sayısı
+        <select id="pool"><option value="3">3 (tekrarlı)</option><option value="10">10 (tekrarlı)</option></select></label>
+      <label>Hız eşiği (sn) <input id="limit" type="number" min="2" max="60" step="1" value="8"></label>
+      <button class="btn" id="restart">Baştan başla</button>
+    </div>
+    <div class="live">
+      <div class="panel" id="ask"></div>
+      <div class="panel" id="brain"></div>
+    </div>
+    <p class="small gap">Hız eşiği simülasyonda 2 saniyedir. Gerçek bir insan soruyu okuduğu için bu bölümde daha uzun tutuldu. Laboratuvar yönergeleri kurgusaldır.</p>
+  </section>
+
+  <section id="models" role="tabpanel" aria-labelledby="t-models" hidden>
+    <h1>Aynı davranış, iki farklı açıklama</h1>
+    <p class="lead">İki simüle öğrenci aynı soruyu dört turda çözer. Soar bir kural oluşturur ve hemen hızlanır. ACT-R’da anı her tekrarla biraz daha güçlenir.</p>
+    <div class="controls">
+      <label>Seviye <select id="m-level"><option value="low">Düşük</option><option value="mid">Orta</option><option value="high">Yüksek</option></select></label>
+      <label>Geri bildirim <select id="m-policy"><option value="adaptive">Uyarlanan</option><option value="verification">Doğru/yanlış</option><option value="hint">İpucu</option><option value="elaborated">Tüm adımlar</option></select></label>
+      <label>Soru <select id="m-item"></select></label>
+      <button class="btn" id="m-random">Rastgele öğrenci</button>
+      <button class="btn" id="m-reset">Başa dön</button>
+      <button class="btn main" id="m-next">Sonraki tur</button>
+    </div>
+    <p id="m-status" aria-live="polite"></p>
+    <div class="two">
+      <div class="panel" id="p-soar"></div>
+      <div class="panel" id="p-actr"></div>
+    </div>
+    <div class="two gap">
+      <div class="panel"><h2>Bu öğrencilerin ilk adım süresi (sn)</h2><div id="c-one"></div></div>
+      <div class="panel"><h2 id="c-avg-title"></h2><div id="c-avg"></div></div>
+    </div>
+  </section>
+
+  <section id="results" role="tabpanel" aria-labelledby="t-results" hidden>
+    <h1>144.000 simüle deneme ne gösteriyor?</h1>
+    <p class="lead">2 mimari, 3 seviye, 4 geri bildirim türü ve hücre başına 150 simüle öğrenci.</p>
+    <div class="controls">
+      <label>Seviye <select id="r-level"><option value="low">Düşük</option><option value="mid">Orta</option><option value="high">Yüksek</option></select></label>
+      <label>Ölçü <select id="r-metric"><option value="acc_block4">Son tur doğruluğu</option><option value="gain_per_10min">10 dakikada kazanım</option><option value="session_min">Oturum süresi</option><option value="safety_missed_b4">Kaçırılan güvenlik adımı</option></select></label>
+    </div>
+    <div class="two">
+      <div class="panel"><h2 id="c-bars-title"></h2><div id="c-bars"></div><p class="say" id="bars-note"></p></div>
+      <div class="panel"><h2 id="c-fit-title"></h2><div id="c-fit"></div><p class="say" id="fit-note"></p></div>
+    </div>
+    <div class="panel gap"><h2>Önceden belirlenen ölçütler</h2><div class="scroll" id="criteria"></div></div>
+  </section>
+</main>
+<script>/* Browser port of src/assistant.py, src/soar_student.py, src/actr_student.py and
+   the student loop of src/experiment.py. Rules and constants must stay identical
+   to the Python files; demo/src/test_parity.py checks this. */
+(function (root) {
+  "use strict";
+
+  // ---- seeded random numbers (same generator is written in test_parity.py) ----
+  class Rng {
+    constructor(seed) { this.a = seed >>> 0; }
+    random() {
+      this.a = (this.a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(this.a ^ (this.a >>> 15), 1 | this.a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    uniform(a, b) { return a + (b - a) * this.random(); }
+    choice(xs) { return xs[Math.floor(this.random() * xs.length)]; }
+    shuffle(xs) {
+      for (let i = xs.length - 1; i > 0; i--) {
+        const j = Math.floor(this.random() * (i + 1));
+        [xs[i], xs[j]] = [xs[j], xs[i]];
+      }
+    }
+    sample(xs, n) { const c = xs.slice(); this.shuffle(c); return c.slice(0, n); }
+  }
+
+  const median = xs => {
+    const s = xs.slice().sort((a, b) => a - b), m = s.length >> 1;
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  };
+
+  // ---- assistant (CoALA agent) ----
+  function feedbackTime(fb, item) {
+    if (fb === "elaborated") return 3.0 + 1.5 * item.steps.length;
+    return { verification: 1.5, hint: 4.0 }[fb];
+  }
+
+  class Assistant {
+    // rtLimit is 2.0 s in the project. Only the live tab passes another value.
+    constructor(policy = "adaptive", window = 6, rtLimit = 2.0) {
+      this.policy = policy; this.window = window; this.rtLimit = rtLimit;
+      this.episodes = [];
+    }
+    estimateLevel() {
+      const eps = this.episodes.slice(-this.window), n = eps.length;
+      if (n < 3) return { level: "mid", rule: "default", n, acc: null, rt: null };
+      const acc = eps.reduce((s, e) => s + (e.correct ? 1 : 0), 0) / n;
+      const rt = median(eps.map(e => e.firstRt));
+      const level = acc >= 0.75 && rt < this.rtLimit ? "high" : acc < 0.40 ? "low" : "mid";
+      return { level, rule: level, n, acc, rt };
+    }
+    step(item, result) {
+      let est = null, fb = this.policy, override = false;
+      if (this.policy === "adaptive") {
+        est = this.estimateLevel();
+        fb = { low: "elaborated", mid: "hint", high: "verification" }[est.level];
+      }
+      const k = item.safety;
+      const warn = k >= 0 && !result.steps[k].ok;
+      if (warn && this.policy === "adaptive" && fb !== "elaborated") { fb = "elaborated"; override = true; }
+      this.episodes.push({ item: item.id, correct: result.correct, firstRt: result.firstRt, fb });
+      return { fb, warn, est, override };
+    }
+  }
+
+  function finish(steps) {
+    return { steps, correct: steps.every(s => s.ok), firstRt: steps[0].rt,
+             totalRt: steps.reduce((s, x) => s + x.rt, 0) };
+  }
+
+  // ---- reduced Soar learner ----
+  const SEMANTIC = { low: 0.45, mid: 0.65, high: 0.85 };
+
+  class SoarStudent {
+    constructor(level, rng, params) {
+      this.rng = rng; this.cycle = 0.05; this.chunkCycles = 3; this.motor = 0.6;
+      this.nOptions = 4; this.falseAccept = 0.25;
+      this.evalTime = params.eval_time; this.pSem = SEMANTIC[level];
+      this.priorChunk = params.prior_chunk[level];
+      this.chunks = new Map(); this.rejects = new Map(); this.seen = new Set(); this.justBuilt = new Set();
+    }
+    _init(item) {
+      if (this.seen.has(item.id)) return;
+      this.seen.add(item.id);
+      const p = this.priorChunk / (1 + 0.3 * (item.difficulty - 1));
+      item.steps.forEach((_, k) => { if (this.rng.random() < p) this.chunks.set(item.id + ":" + k, 0); });
+    }
+    attempt(item) {
+      this._init(item);
+      this.justBuilt = new Set();
+      return finish(item.steps.map((_, k) => {
+        const key = item.id + ":" + k, base = this.chunkCycles * this.cycle + this.motor;
+        if (this.chunks.has(key)) {
+          const choice = this.chunks.get(key);
+          return { ok: choice === 0, rt: base, how: "chunk", choice, nEval: 0 };
+        }
+        const [choice, nEval] = this._subgoal(key);
+        this.chunks.set(key, choice); this.justBuilt.add(key);
+        return { ok: choice === 0, rt: nEval * this.evalTime + base, how: "impasse", choice, nEval };
+      }));
+    }
+    _subgoal(key) {
+      const rej = this.rejects.get(key) || new Set(), cands = [];
+      for (let o = 0; o < this.nOptions; o++) if (!rej.has(o)) cands.push(o);
+      this.rng.shuffle(cands);
+      for (let i = 0; i < cands.length; i++) {
+        const o = cands[i];
+        if (o === 0 && this.rng.random() < this.pSem) return [0, i + 1];
+        if (o !== 0 && this.rng.random() < this.falseAccept * (1 - this.pSem)) return [o, i + 1];
+      }
+      return [this.rng.choice(cands), cands.length];
+    }
+    _reject(key) {
+      if (!this.rejects.has(key)) this.rejects.set(key, new Set());
+      this.rejects.get(key).add(this.chunks.get(key));
+    }
+    receiveFeedback(item, result, fb) {
+      if (fb === "verification") {
+        if (!result.correct) for (const key of this.justBuilt) this.chunks.delete(key);
+      } else if (fb === "hint") {
+        const w = result.steps.findIndex(s => !s.ok);
+        if (w >= 0) { const key = item.id + ":" + w; this._reject(key); this.chunks.set(key, 0); }
+      } else {
+        result.steps.forEach((s, k) => {
+          const key = item.id + ":" + k;
+          if (!s.ok) this._reject(key);
+          this.chunks.set(key, 0);
+        });
+      }
+    }
+  }
+
+  // ---- reduced ACT-R learner ----
+  class ActrStudent {
+    constructor(level, rng, params) {
+      this.rng = rng; this.d = 0.5; this.s = 0.35; this.tau = -3.0; this.motor = 0.6;
+      this.guessTime = 1.0; this.nOptions = 4;
+      this.F = params.F; this.lam = params.level_prior[level]; this.pres = new Map();
+    }
+    _poisson(lam) {
+      const L = Math.exp(-lam); let k = 0, p = 1.0;
+      for (;;) { p *= this.rng.random(); if (p <= L) return k; k++; }
+    }
+    _init(item) {
+      item.steps.forEach((_, k) => {
+        const key = item.id + ":" + k;
+        if (this.pres.has(key)) return;
+        const n = this._poisson(this.lam / (1 + 0.3 * (item.difficulty - 1))), ts = [];
+        for (let i = 0; i < n; i++) ts.push(-this.rng.uniform(600, 3600));
+        this.pres.set(key, ts);
+      });
+    }
+    activation(key, now) {
+      let total = 0;
+      for (const t of this.pres.get(key) || []) if (now - t > 0.05) total += Math.pow(now - t, -this.d);
+      return total > 0 ? Math.log(total) : -Infinity;
+    }
+    attempt(item, now) {
+      this._init(item);
+      let t = 0;
+      return finish(item.steps.map((_, k) => {
+        const key = item.id + ":" + k, A = this.activation(key, now + t);
+        const u = Math.min(Math.max(this.rng.random(), 1e-9), 1 - 1e-9);
+        const noise = this.s * Math.log(u / (1 - u));
+        let lat, ok, how;
+        if (A + noise > this.tau) {
+          lat = this.F * Math.exp(-A); ok = true; how = "retrieved";
+          this.pres.get(key).push(now + t + lat);
+        } else {
+          lat = this.F * Math.exp(-this.tau) + this.guessTime;
+          ok = this.rng.random() < 1 / this.nOptions; how = "guess";
+        }
+        const rt = lat + this.motor;
+        t += rt;
+        return { ok, rt, how, A };
+      }));
+    }
+    receiveFeedback(item, result, fb, now) {
+      const present = k => this.pres.get(item.id + ":" + k).push(now);
+      if (fb === "verification") { if (result.correct) result.steps.forEach((_, k) => present(k)); }
+      else if (fb === "hint") { const w = result.steps.findIndex(s => !s.ok); if (w >= 0) present(w); }
+      else result.steps.forEach((_, k) => present(k));
+    }
+  }
+
+  // ---- one simulated student: 10 items x 4 shuffled blocks (experiment.py run()) ----
+  function runStudent(arch, level, policy, items, params, seed) {
+    const rng = new Rng(seed);
+    const stu = new (arch === "soar" ? SoarStudent : ActrStudent)(level, rng, params[arch]);
+    const tutor = new Assistant(policy), chosen = rng.sample(items, 10), rows = [];
+    let now = 0;
+    for (let b = 1; b <= 4; b++) {
+      const order = chosen.slice(); rng.shuffle(order);
+      for (const it of order) {
+        const res = stu.attempt(it, now); now += res.totalRt;
+        const act = tutor.step(it, res);
+        stu.receiveFeedback(it, res, act.fb, now);
+        now += feedbackTime(act.fb, it) + 5.0;
+        rows.push({ block: b, item: it.id, res, act });
+      }
+    }
+    return rows;
+  }
+
+  const api = { Rng, Assistant, SoarStudent, ActrStudent, runStudent, feedbackTime, median };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Engine = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>const DATA = {"items":[{"id":"Q23","device":"Osiloskop","question":"Ekran görüntüsünü nasıl kaydederim?","steps":["USB belleği tak","Kaydet tuşuna bas","Görüntü biçimini seç","Onayla"],"difficulty":1,"policies":["P01"],"safety":-1},{"id":"Q12","device":"Lazer kesici","question":"Kesim sırasında alev çıkarsa ne yaparım?","steps":["İşi duraklat","Kapağı kapalı tut","Sorumluya haber ver"],"difficulty":2,"policies":["P02","P04"],"safety":0},{"id":"Q33","device":"Güç kaynağı","question":"Bir devreye nasıl güç veririm?","steps":["Çıkışı kapat","Gerilimi ayarla","Akım sınırını ayarla","Kabloları bağla","Çıkışı aç"],"difficulty":2,"policies":["P07"],"safety":4},{"id":"Q09","device":"Lazer kesici","question":"Lazer kesiciyi nasıl çalıştırırım?","steps":["Eğitim kaydını kontrol et","Havalandırmayı aç","Soğutucuyu aç","Kesiciyi aç","İşi yükle"],"difficulty":2,"policies":["P01","P02"],"safety":1},{"id":"Q17","device":"Osiloskop","question":"Bir sinyali nasıl ölçerim?","steps":["Probu kanala bağla","Toprak klipsini tak","Probu test noktasına değdir","Autoset tuşuna bas"],"difficulty":1,"policies":["P01"],"safety":1},{"id":"Q30","device":"Lehim istasyonu","question":"Havya aşırı duman çıkarırsa ne yaparım?","steps":["Havyayı standına koy","İstasyonu kapat","Sorumluya haber ver"],"difficulty":2,"policies":["P04","P06"],"safety":1},{"id":"Q02","device":"3B yazıcı","question":"Filamenti nasıl değiştiririm?","steps":["Nozulu ısıt","Filamenti geri çek","Yeni filamenti tak","Nozulu temizle"],"difficulty":1,"policies":["P01"],"safety":-1},{"id":"Q05","device":"3B yazıcı","question":"Biten baskıyı nasıl çıkarırım?","steps":["Tablanın soğumasını bekle","Tablayı esnet","Parçayı kaldır"],"difficulty":1,"policies":["P01"],"safety":0},{"id":"Q25","device":"Lehim istasyonu","question":"Lehimlemeye nasıl başlarım?","steps":["Eğitim kaydını kontrol et","Duman emiciyi aç","Sıcaklığı ayarla","Isınmasını bekle","Ucu lehimle kapla"],"difficulty":2,"policies":["P01"],"safety":1},{"id":"Q38","device":"Güç kaynağı","question":"Güç kaynağını güvenli şekilde nasıl kapatırım?","steps":["Çıkışı kapat","Kabloları sök","Cihazı kapat"],"difficulty":1,"policies":["P07"],"safety":0}],"policies":{"P01":"Her cihazdan önce o cihaza özel eğitim gerekir.","P02":"Lazer kesici operatörü başından ayrılmaz; emniyet kilidi asla devre dışı bırakılmaz.","P04":"Cihaz beklenmedik davranırsa güvenliyse durdur ve sorumluya haber ver.","P06":"Sıcak aletler kullanımdan sonra standına konur ve kapatılır.","P07":"Çıkış, gerilim ve akım sınırları ayarlandıktan sonra açılır."},"params":{"soar":{"eval_time":0.1,"prior_chunk":{"low":0.1,"mid":0.1,"high":0.0}},"actr":{"F":0.05,"level_prior":{"low":3.0,"mid":4.0,"high":6.5}}},"conditions":[{"arch":"actr","level":"high","policy":"adaptive","acc_block1":"0.621","acc_block4":"0.969","gain":"0.348","first_rt_block1":"1.28","first_rt_block4":"0.72","session_min":"7.54","gain_per_10min":"0.462","safety_missed_b4":"0.001"},{"arch":"actr","level":"high","policy":"elaborated","acc_block1":"0.583","acc_block4":"0.995","gain":"0.411","first_rt_block1":"1.31","first_rt_block4":"0.72","session_min":"11.64","gain_per_10min":"0.353","safety_missed_b4":"0.001"},{"arch":"actr","level":"high","policy":"hint","acc_block1":"0.593","acc_block4":"0.975","gain":"0.381","first_rt_block1":"1.32","first_rt_block4":"0.78","session_min":"8.6","gain_per_10min":"0.443","safety_missed_b4":"0.003"},{"arch":"actr","level":"high","policy":"verification","acc_block1":"0.6","acc_block4":"0.91","gain":"0.31","first_rt_block1":"1.3","first_rt_block4":"0.75","session_min":"6.91","gain_per_10min":"0.449","safety_missed_b4":"0.009"},{"arch":"actr","level":"low","policy":"adaptive","acc_block1":"0.173","acc_block4":"0.949","gain":"0.776","first_rt_block1":"1.96","first_rt_block4":"0.76","session_min":"9.31","gain_per_10min":"0.833","safety_missed_b4":"0.005"},{"arch":"actr","level":"low","policy":"elaborated","acc_block1":"0.19","acc_block4":"0.986","gain":"0.796","first_rt_block1":"2.04","first_rt_block4":"0.74","session_min":"12.34","gain_per_10min":"0.645","safety_missed_b4":"0.001"},{"arch":"actr","level":"low","policy":"hint","acc_block1":"0.2","acc_block4":"0.835","gain":"0.635","first_rt_block1":"2.0","first_rt_block4":"0.86","session_min":"9.65","gain_per_10min":"0.658","safety_missed_b4":"0.023"},{"arch":"actr","level":"low","policy":"verification","acc_block1":"0.185","acc_block4":"0.548","gain":"0.363","first_rt_block1":"2.0","first_rt_block4":"1.23","session_min":"8.51","gain_per_10min":"0.426","safety_missed_b4":"0.097"},{"arch":"actr","level":"mid","policy":"adaptive","acc_block1":"0.282","acc_block4":"0.949","gain":"0.667","first_rt_block1":"1.77","first_rt_block4":"0.75","session_min":"8.86","gain_per_10min":"0.753","safety_missed_b4":"0.001"},{"arch":"actr","level":"mid","policy":"elaborated","acc_block1":"0.293","acc_block4":"0.986","gain":"0.693","first_rt_block1":"1.76","first_rt_block4":"0.73","session_min":"12.12","gain_per_10min":"0.571","safety_missed_b4":"0.003"},{"arch":"actr","level":"mid","policy":"hint","acc_block1":"0.305","acc_block4":"0.895","gain":"0.59","first_rt_block1":"1.72","first_rt_block4":"0.83","session_min":"9.21","gain_per_10min":"0.64","safety_missed_b4":"0.013"},{"arch":"actr","level":"mid","policy":"verification","acc_block1":"0.299","acc_block4":"0.69","gain":"0.391","first_rt_block1":"1.74","first_rt_block4":"1.0","session_min":"7.87","gain_per_10min":"0.497","safety_missed_b4":"0.049"},{"arch":"soar","level":"high","policy":"adaptive","acc_block1":"0.523","acc_block4":"0.95","gain":"0.427","first_rt_block1":"1.02","first_rt_block4":"0.75","session_min":"7.33","gain_per_10min":"0.582","safety_missed_b4":"0.001"},{"arch":"soar","level":"high","policy":"elaborated","acc_block1":"0.529","acc_block4":"1","gain":"0.471","first_rt_block1":"1.01","first_rt_block4":"0.75","session_min":"11.41","gain_per_10min":"0.413","safety_missed_b4":"0"},{"arch":"soar","level":"high","policy":"hint","acc_block1":"0.521","acc_block4":"0.997","gain":"0.476","first_rt_block1":"1.02","first_rt_block4":"0.75","session_min":"8.11","gain_per_10min":"0.587","safety_missed_b4":"0"},{"arch":"soar","level":"high","policy":"verification","acc_block1":"0.529","acc_block4":"0.919","gain":"0.389","first_rt_block1":"1.01","first_rt_block4":"0.79","session_min":"6.64","gain_per_10min":"0.586","safety_missed_b4":"0.012"},{"arch":"soar","level":"low","policy":"adaptive","acc_block1":"0.079","acc_block4":"0.927","gain":"0.847","first_rt_block1":"1.01","first_rt_block4":"0.75","session_min":"8.08","gain_per_10min":"1.048","safety_missed_b4":"0"},{"arch":"soar","level":"low","policy":"elaborated","acc_block1":"0.079","acc_block4":"1","gain":"0.921","first_rt_block1":"1.01","first_rt_block4":"0.75","session_min":"11.33","gain_per_10min":"0.813","safety_missed_b4":"0"},{"arch":"soar","level":"low","policy":"hint","acc_block1":"0.09","acc_block4":"0.905","gain":"0.815","first_rt_block1":"1.02","first_rt_block4":"0.75","session_min":"8.12","gain_per_10min":"1.004","safety_missed_b4":"0.009"},{"arch":"soar","level":"low","policy":"verification","acc_block1":"0.094","acc_block4":"0.271","gain":"0.177","first_rt_block1":"1.02","first_rt_block4":"0.96","session_min":"6.94","gain_per_10min":"0.256","safety_missed_b4":"0.214"},{"arch":"soar","level":"mid","policy":"adaptive","acc_block1":"0.221","acc_block4":"0.941","gain":"0.719","first_rt_block1":"1.0","first_rt_block4":"0.75","session_min":"7.88","gain_per_10min":"0.913","safety_missed_b4":"0"},{"arch":"soar","level":"mid","policy":"elaborated","acc_block1":"0.214","acc_block4":"1","gain":"0.786","first_rt_block1":"1.0","first_rt_block4":"0.75","session_min":"11.43","gain_per_10min":"0.688","safety_missed_b4":"0"},{"arch":"soar","level":"mid","policy":"hint","acc_block1":"0.218","acc_block4":"0.976","gain":"0.758","first_rt_block1":"1.0","first_rt_block4":"0.75","session_min":"8.13","gain_per_10min":"0.933","safety_missed_b4":"0.001"},{"arch":"soar","level":"mid","policy":"verification","acc_block1":"0.235","acc_block4":"0.597","gain":"0.361","first_rt_block1":"1.0","first_rt_block4":"0.88","session_min":"6.81","gain_per_10min":"0.53","safety_missed_b4":"0.075"}],"blocks":[{"arch":"actr","level":"high","policy":"adaptive","block":"1","accuracy":"0.621","step_acc":"0.883","median_first_rt":"1.018","mean_first_rt":"1.284"},{"arch":"actr","level":"high","policy":"adaptive","block":"2","accuracy":"0.855","step_acc":"0.962","median_first_rt":"0.821","mean_first_rt":"0.923"},{"arch":"actr","level":"high","policy":"adaptive","block":"3","accuracy":"0.953","step_acc":"0.988","median_first_rt":"0.739","mean_first_rt":"0.777"},{"arch":"actr","level":"high","policy":"adaptive","block":"4","accuracy":"0.969","step_acc":"0.993","median_first_rt":"0.7","mean_first_rt":"0.721"},{"arch":"actr","level":"high","policy":"elaborated","block":"1","accuracy":"0.583","step_acc":"0.873","median_first_rt":"1.039","mean_first_rt":"1.311"},{"arch":"actr","level":"high","policy":"elaborated","block":"2","accuracy":"0.947","step_acc":"0.986","median_first_rt":"0.79","mean_first_rt":"0.839"},{"arch":"actr","level":"high","policy":"elaborated","block":"3","accuracy":"0.985","step_acc":"0.996","median_first_rt":"0.734","mean_first_rt":"0.747"},{"arch":"actr","level":"high","policy":"elaborated","block":"4","accuracy":"0.995","step_acc":"0.999","median_first_rt":"0.708","mean_first_rt":"0.715"},{"arch":"actr","level":"high","policy":"hint","block":"1","accuracy":"0.593","step_acc":"0.872","median_first_rt":"1.038","mean_first_rt":"1.32"},{"arch":"actr","level":"high","policy":"hint","block":"2","accuracy":"0.841","step_acc":"0.958","median_first_rt":"0.845","mean_first_rt":"0.95"},{"arch":"actr","level":"high","policy":"hint","block":"3","accuracy":"0.932","step_acc":"0.984","median_first_rt":"0.787","mean_first_rt":"0.827"},{"arch":"actr","level":"high","policy":"hint","block":"4","accuracy":"0.975","step_acc":"0.994","median_first_rt":"0.758","mean_first_rt":"0.777"},{"arch":"actr","level":"high","policy":"verification","block":"1","accuracy":"0.6","step_acc":"0.872","median_first_rt":"1.038","mean_first_rt":"1.304"},{"arch":"actr","level":"high","policy":"verification","block":"2","accuracy":"0.776","step_acc":"0.937","median_first_rt":"0.781","mean_first_rt":"0.968"},{"arch":"actr","level":"high","policy":"verification","block":"3","accuracy":"0.869","step_acc":"0.966","median_first_rt":"0.719","mean_first_rt":"0.83"},{"arch":"actr","level":"high","policy":"verification","block":"4","accuracy":"0.91","step_acc":"0.978","median_first_rt":"0.692","mean_first_rt":"0.754"},{"arch":"actr","level":"low","policy":"adaptive","block":"1","accuracy":"0.173","step_acc":"0.609","median_first_rt":"2.348","mean_first_rt":"1.957"},{"arch":"actr","level":"low","policy":"adaptive","block":"2","accuracy":"0.722","step_acc":"0.912","median_first_rt":"0.958","mean_first_rt":"1.127"},{"arch":"actr","level":"low","policy":"adaptive","block":"3","accuracy":"0.903","step_acc":"0.973","median_first_rt":"0.79","mean_first_rt":"0.85"},{"arch":"actr","level":"low","policy":"adaptive","block":"4","accuracy":"0.949","step_acc":"0.986","median_first_rt":"0.727","mean_first_rt":"0.758"},{"arch":"actr","level":"low","policy":"elaborated","block":"1","accuracy":"0.19","step_acc":"0.613","median_first_rt":"2.604","mean_first_rt":"2.037"},{"arch":"actr","level":"low","policy":"elaborated","block":"2","accuracy":"0.793","step_acc":"0.945","median_first_rt":"0.925","mean_first_rt":"1.083"},{"arch":"actr","level":"low","policy":"elaborated","block":"3","accuracy":"0.969","step_acc":"0.992","median_first_rt":"0.778","mean_first_rt":"0.813"},{"arch":"actr","level":"low","policy":"elaborated","block":"4","accuracy":"0.986","step_acc":"0.996","median_first_rt":"0.733","mean_first_rt":"0.742"},{"arch":"actr","level":"low","policy":"hint","block":"1","accuracy":"0.2","step_acc":"0.624","median_first_rt":"2.604","mean_first_rt":"2.002"},{"arch":"actr","level":"low","policy":"hint","block":"2","accuracy":"0.434","step_acc":"0.803","median_first_rt":"0.994","mean_first_rt":"1.243"},{"arch":"actr","level":"low","policy":"hint","block":"3","accuracy":"0.678","step_acc":"0.906","median_first_rt":"0.864","mean_first_rt":"0.984"},{"arch":"actr","level":"low","policy":"hint","block":"4","accuracy":"0.835","step_acc":"0.958","median_first_rt":"0.806","mean_first_rt":"0.861"},{"arch":"actr","level":"low","policy":"verification","block":"1","accuracy":"0.185","step_acc":"0.62","median_first_rt":"2.604","mean_first_rt":"1.998"},{"arch":"actr","level":"low","policy":"verification","block":"2","accuracy":"0.319","step_acc":"0.715","median_first_rt":"1.079","mean_first_rt":"1.613"},{"arch":"actr","level":"low","policy":"verification","block":"3","accuracy":"0.454","step_acc":"0.786","median_first_rt":"0.856","mean_first_rt":"1.391"},{"arch":"actr","level":"low","policy":"verification","block":"4","accuracy":"0.548","step_acc":"0.826","median_first_rt":"0.78","mean_first_rt":"1.233"},{"arch":"actr","level":"mid","policy":"adaptive","block":"1","accuracy":"0.282","step_acc":"0.707","median_first_rt":"1.447","mean_first_rt":"1.766"},{"arch":"actr","level":"mid","policy":"adaptive","block":"2","accuracy":"0.766","step_acc":"0.93","median_first_rt":"0.896","mean_first_rt":"1.048"},{"arch":"actr","level":"mid","policy":"adaptive","block":"3","accuracy":"0.897","step_acc":"0.972","median_first_rt":"0.776","mean_first_rt":"0.837"},{"arch":"actr","level":"mid","policy":"adaptive","block":"4","accuracy":"0.949","step_acc":"0.986","median_first_rt":"0.721","mean_first_rt":"0.755"},{"arch":"actr","level":"mid","policy":"elaborated","block":"1","accuracy":"0.293","step_acc":"0.713","median_first_rt":"1.444","mean_first_rt":"1.763"},{"arch":"actr","level":"mid","policy":"elaborated","block":"2","accuracy":"0.869","step_acc":"0.966","median_first_rt":"0.851","mean_first_rt":"0.977"},{"arch":"actr","level":"mid","policy":"elaborated","block":"3","accuracy":"0.976","step_acc":"0.994","median_first_rt":"0.759","mean_first_rt":"0.789"},{"arch":"actr","level":"mid","policy":"elaborated","block":"4","accuracy":"0.986","step_acc":"0.997","median_first_rt":"0.723","mean_first_rt":"0.733"},{"arch":"actr","level":"mid","policy":"hint","block":"1","accuracy":"0.305","step_acc":"0.715","median_first_rt":"1.369","mean_first_rt":"1.719"},{"arch":"actr","level":"mid","policy":"hint","block":"2","accuracy":"0.597","step_acc":"0.869","median_first_rt":"0.922","mean_first_rt":"1.124"},{"arch":"actr","level":"mid","policy":"hint","block":"3","accuracy":"0.815","step_acc":"0.95","median_first_rt":"0.832","mean_first_rt":"0.915"},{"arch":"actr","level":"mid","policy":"hint","block":"4","accuracy":"0.895","step_acc":"0.974","median_first_rt":"0.784","mean_first_rt":"0.831"},{"arch":"actr","level":"mid","policy":"verification","block":"1","accuracy":"0.299","step_acc":"0.709","median_first_rt":"1.395","mean_first_rt":"1.742"},{"arch":"actr","level":"mid","policy":"verification","block":"2","accuracy":"0.488","step_acc":"0.818","median_first_rt":"0.908","mean_first_rt":"1.344"},{"arch":"actr","level":"mid","policy":"verification","block":"3","accuracy":"0.616","step_acc":"0.871","median_first_rt":"0.787","mean_first_rt":"1.119"},{"arch":"actr","level":"mid","policy":"verification","block":"4","accuracy":"0.69","step_acc":"0.899","median_first_rt":"0.731","mean_first_rt":"0.996"},{"arch":"soar","level":"high","policy":"adaptive","block":"1","accuracy":"0.523","step_acc":"0.84","median_first_rt":"1.05","mean_first_rt":"1.019"},{"arch":"soar","level":"high","policy":"adaptive","block":"2","accuracy":"0.91","step_acc":"0.974","median_first_rt":"0.75","mean_first_rt":"0.762"},{"arch":"soar","level":"high","policy":"adaptive","block":"3","accuracy":"0.945","step_acc":"0.985","median_first_rt":"0.75","mean_first_rt":"0.754"},{"arch":"soar","level":"high","policy":"adaptive","block":"4","accuracy":"0.95","step_acc":"0.987","median_first_rt":"0.75","mean_first_rt":"0.752"},{"arch":"soar","level":"high","policy":"elaborated","block":"1","accuracy":"0.529","step_acc":"0.841","median_first_rt":"1.05","mean_first_rt":"1.006"},{"arch":"soar","level":"high","policy":"elaborated","block":"2","accuracy":"1","step_acc":"1","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"high","policy":"elaborated","block":"3","accuracy":"1","step_acc":"1","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"high","policy":"elaborated","block":"4","accuracy":"1","step_acc":"1","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"high","policy":"hint","block":"1","accuracy":"0.521","step_acc":"0.846","median_first_rt":"1.05","mean_first_rt":"1.016"},{"arch":"soar","level":"high","policy":"hint","block":"2","accuracy":"0.888","step_acc":"0.97","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"high","policy":"hint","block":"3","accuracy":"0.986","step_acc":"0.996","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"high","policy":"hint","block":"4","accuracy":"0.997","step_acc":"0.999","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"high","policy":"verification","block":"1","accuracy":"0.529","step_acc":"0.848","median_first_rt":"1.05","mean_first_rt":"1.007"},{"arch":"soar","level":"high","policy":"verification","block":"2","accuracy":"0.747","step_acc":"0.923","median_first_rt":"0.75","mean_first_rt":"0.876"},{"arch":"soar","level":"high","policy":"verification","block":"3","accuracy":"0.859","step_acc":"0.959","median_first_rt":"0.75","mean_first_rt":"0.815"},{"arch":"soar","level":"high","policy":"verification","block":"4","accuracy":"0.919","step_acc":"0.975","median_first_rt":"0.75","mean_first_rt":"0.787"},{"arch":"soar","level":"low","policy":"adaptive","block":"1","accuracy":"0.079","step_acc":"0.492","median_first_rt":"1.05","mean_first_rt":"1.013"},{"arch":"soar","level":"low","policy":"adaptive","block":"2","accuracy":"0.864","step_acc":"0.951","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"low","policy":"adaptive","block":"3","accuracy":"0.922","step_acc":"0.973","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"low","policy":"adaptive","block":"4","accuracy":"0.927","step_acc":"0.976","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"low","policy":"elaborated","block":"1","accuracy":"0.079","step_acc":"0.481","median_first_rt":"1.05","mean_first_rt":"1.014"},{"arch":"soar","level":"low","policy":"elaborated","block":"2","accuracy":"1","step_acc":"1","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"low","policy":"elaborated","block":"3","accuracy":"1","step_acc":"1","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"low","policy":"elaborated","block":"4","accuracy":"1","step_acc":"1","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"low","policy":"hint","block":"1","accuracy":"0.09","step_acc":"0.5","median_first_rt":"1.05","mean_first_rt":"1.018"},{"arch":"soar","level":"low","policy":"hint","block":"2","accuracy":"0.373","step_acc":"0.75","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"low","policy":"hint","block":"3","accuracy":"0.692","step_acc":"0.907","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"low","policy":"hint","block":"4","accuracy":"0.905","step_acc":"0.978","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"low","policy":"verification","block":"1","accuracy":"0.094","step_acc":"0.509","median_first_rt":"1.05","mean_first_rt":"1.016"},{"arch":"soar","level":"low","policy":"verification","block":"2","accuracy":"0.163","step_acc":"0.55","median_first_rt":"1.05","mean_first_rt":"0.992"},{"arch":"soar","level":"low","policy":"verification","block":"3","accuracy":"0.22","step_acc":"0.573","median_first_rt":"0.95","mean_first_rt":"0.979"},{"arch":"soar","level":"low","policy":"verification","block":"4","accuracy":"0.271","step_acc":"0.604","median_first_rt":"0.95","mean_first_rt":"0.958"},{"arch":"soar","level":"mid","policy":"adaptive","block":"1","accuracy":"0.221","step_acc":"0.668","median_first_rt":"1.05","mean_first_rt":"1.001"},{"arch":"soar","level":"mid","policy":"adaptive","block":"2","accuracy":"0.884","step_acc":"0.964","median_first_rt":"0.75","mean_first_rt":"0.751"},{"arch":"soar","level":"mid","policy":"adaptive","block":"3","accuracy":"0.936","step_acc":"0.981","median_first_rt":"0.75","mean_first_rt":"0.751"},{"arch":"soar","level":"mid","policy":"adaptive","block":"4","accuracy":"0.941","step_acc":"0.983","median_first_rt":"0.75","mean_first_rt":"0.751"},{"arch":"soar","level":"mid","policy":"elaborated","block":"1","accuracy":"0.214","step_acc":"0.666","median_first_rt":"1.05","mean_first_rt":"1.004"},{"arch":"soar","level":"mid","policy":"elaborated","block":"2","accuracy":"1","step_acc":"1","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"mid","policy":"elaborated","block":"3","accuracy":"1","step_acc":"1","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"mid","policy":"elaborated","block":"4","accuracy":"1","step_acc":"1","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"mid","policy":"hint","block":"1","accuracy":"0.218","step_acc":"0.66","median_first_rt":"1.05","mean_first_rt":"1.002"},{"arch":"soar","level":"mid","policy":"hint","block":"2","accuracy":"0.607","step_acc":"0.869","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"mid","policy":"hint","block":"3","accuracy":"0.865","step_acc":"0.964","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"mid","policy":"hint","block":"4","accuracy":"0.976","step_acc":"0.994","median_first_rt":"0.75","mean_first_rt":"0.75"},{"arch":"soar","level":"mid","policy":"verification","block":"1","accuracy":"0.235","step_acc":"0.669","median_first_rt":"1.05","mean_first_rt":"0.998"},{"arch":"soar","level":"mid","policy":"verification","block":"2","accuracy":"0.382","step_acc":"0.742","median_first_rt":"0.95","mean_first_rt":"0.942"},{"arch":"soar","level":"mid","policy":"verification","block":"3","accuracy":"0.496","step_acc":"0.786","median_first_rt":"0.85","mean_first_rt":"0.911"},{"arch":"soar","level":"mid","policy":"verification","block":"4","accuracy":"0.597","step_acc":"0.83","median_first_rt":"0.75","mean_first_rt":"0.879"}],"fit":[{"arch":"actr","level":"low","block":"1","acc_target":"0.4358","acc_model":"0.203","ratio_target":"1.0","ratio_model":"1.0"},{"arch":"actr","level":"low","block":"2","acc_target":"0.5233","acc_model":"0.463","ratio_target":"0.7446","ratio_model":"0.604"},{"arch":"actr","level":"low","block":"3","acc_target":"0.5303","acc_model":"0.66","ratio_target":"0.7029","ratio_model":"0.473"},{"arch":"actr","level":"low","block":"4","acc_target":"0.5486","acc_model":"0.833","ratio_target":"0.6407","ratio_model":"0.422"},{"arch":"actr","level":"mid","block":"1","acc_target":"0.5504","acc_model":"0.345","ratio_target":"1.0","ratio_model":"1.0"},{"arch":"actr","level":"mid","block":"2","acc_target":"0.6205","acc_model":"0.568","ratio_target":"0.731","ratio_model":"0.651"},{"arch":"actr","level":"mid","block":"3","acc_target":"0.635","acc_model":"0.782","ratio_target":"0.6978","ratio_model":"0.526"},{"arch":"actr","level":"mid","block":"4","acc_target":"0.666","acc_model":"0.9","ratio_target":"0.646","ratio_model":"0.478"},{"arch":"actr","level":"high","block":"1","acc_target":"0.6668","acc_model":"0.585","ratio_target":"1.0","ratio_model":"1.0"},{"arch":"actr","level":"high","block":"2","acc_target":"0.7155","acc_model":"0.882","ratio_target":"0.7701","ratio_model":"0.725"},{"arch":"actr","level":"high","block":"3","acc_target":"0.7298","acc_model":"0.925","ratio_target":"0.719","ratio_model":"0.645"},{"arch":"actr","level":"high","block":"4","acc_target":"0.7448","acc_model":"0.98","ratio_target":"0.6661","ratio_model":"0.601"},{"arch":"soar","level":"low","block":"1","acc_target":"0.4358","acc_model":"0.095","ratio_target":"1.0","ratio_model":"1.0"},{"arch":"soar","level":"low","block":"2","acc_target":"0.5233","acc_model":"0.335","ratio_target":"0.7446","ratio_model":"0.743"},{"arch":"soar","level":"low","block":"3","acc_target":"0.5303","acc_model":"0.67","ratio_target":"0.7029","ratio_model":"0.743"},{"arch":"soar","level":"low","block":"4","acc_target":"0.5486","acc_model":"0.905","ratio_target":"0.6407","ratio_model":"0.743"},{"arch":"soar","level":"mid","block":"1","acc_target":"0.5504","acc_model":"0.225","ratio_target":"1.0","ratio_model":"1.0"},{"arch":"soar","level":"mid","block":"2","acc_target":"0.6205","acc_model":"0.623","ratio_target":"0.731","ratio_model":"0.747"},{"arch":"soar","level":"mid","block":"3","acc_target":"0.635","acc_model":"0.85","ratio_target":"0.6978","ratio_model":"0.747"},{"arch":"soar","level":"mid","block":"4","acc_target":"0.666","acc_model":"0.963","ratio_target":"0.646","ratio_model":"0.747"},{"arch":"soar","level":"high","block":"1","acc_target":"0.6668","acc_model":"0.545","ratio_target":"1.0","ratio_model":"1.0"},{"arch":"soar","level":"high","block":"2","acc_target":"0.7155","acc_model":"0.885","ratio_target":"0.7701","ratio_model":"0.743"},{"arch":"soar","level":"high","block":"3","acc_target":"0.7298","acc_model":"0.983","ratio_target":"0.719","ratio_model":"0.743"},{"arch":"soar","level":"high","block":"4","acc_target":"0.7448","acc_model":"0.998","ratio_target":"0.6661","ratio_model":"0.743"}],"human":{"low":{"n":949,"rt":28.751},"mid":{"n":782,"rt":31.84},"high":{"n":1701,"rt":33.704}}};</script>
+<script>(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const E = window.Engine, ITEMS = DATA.items;
+  const LEVEL = { low: "düşük", mid: "orta", high: "yüksek" };
+  const FB = { verification: "Doğru/yanlış", hint: "İpucu", elaborated: "Tüm adımlar", adaptive: "Uyarlanan" };
+  const COLOR = { soar: "var(--soar)", actr: "var(--actr)", real: "var(--real)" };
+  const NAME = { soar: "Soar", actr: "ACT-R", real: "Gerçek öğrenciler" };
+  const num = (x, d) => x.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = x => "%" + num(x * 100, 0);
+  const shuffled = xs => { const c = xs.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
+
+  // ================= charts =================
+  function frame(el, w, h, label) {
+    el.innerHTML = `<div class="chart"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"></svg><div class="tip" hidden></div></div>`;
+    return { box: el.firstChild, svg: el.querySelector("svg"), tip: el.querySelector(".tip") };
+  }
+  function showTip(f, html, x, y, w, h) {
+    f.tip.innerHTML = html; f.tip.hidden = false;
+    const bw = f.box.clientWidth, px = x / w * bw, tw = f.tip.offsetWidth;
+    f.tip.style.left = Math.max(0, px + 14 + tw > bw ? px - tw - 14 : px + 14) + "px";
+    f.tip.style.top = y / h * f.box.clientHeight + "px";
+  }
+  const key = (c, t) => `<span><i class="dot" style="background:${c}"></i>${t}</span>`;
+  const legend = ks => `<div class="legend">${ks.map(k => key(COLOR[k], NAME[k])).join("")}</div>`;
+  const tableView = (head, rows) => `<details><summary>Tablo olarak göster</summary><div class="scroll"><table><tr>${head.map((h, i) => `<th class="${i ? "num" : ""}">${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${i ? "num" : ""}">${c}</td>`).join("")}</tr>`).join("")}</table></div></details>`;
+
+  // series: [{k, vals}] with one value per round (vals may be shorter than 4)
+  function lines(el, series, ticks, fmt, label) {
+    const W = 600, H = 250, L = 48, R = 62, T = 12, B = 34, max = ticks[ticks.length - 1];
+    const x = i => L + 14 + i * (W - L - R - 28) / 3, y = v => T + (1 - v / max) * (H - T - B);
+    el.innerHTML = legend(series.map(s => s.k)) + "<div></div>" +
+      tableView(["", "1. tur", "2. tur", "3. tur", "4. tur"], series.map(s => [NAME[s.k], ...[0, 1, 2, 3].map(i => i < s.vals.length ? fmt(s.vals[i]) : "–")]));
+    const f = frame(el.children[1], W, H, label);
+    let g = ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(${t ? "--grid" : "--axis"})"/><text x="${L - 8}" y="${y(t) + 5}" text-anchor="end">${fmt(t)}</text>`).join("");
+    g += [0, 1, 2, 3].map(i => `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${i + 1}. tur</text>`).join("");
+    // end labels, pushed apart only as far as needed to stay readable
+    const ends = series.filter(s => s.vals.length).map(s => ({ s, i: s.vals.length - 1 })).map(o => ({ ...o, y: y(o.s.vals[o.i]) + 5 })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
+    const over = ends.length ? ends[ends.length - 1].y - (H - B + 4) : 0;
+    if (over > 0) ends.forEach(e => { e.y -= over; });
+    for (const s of series) {
+      g += `<polyline points="${s.vals.map((v, i) => x(i) + "," + y(v)).join(" ")}" fill="none" stroke="${COLOR[s.k]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      g += s.vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="${COLOR[s.k]}" stroke="var(--surface)" stroke-width="2"/>`).join("");
+    }
+    g += ends.map(e => `<text class="v" x="${x(e.i) + 11}" y="${e.y}">${fmt(e.s.vals[e.i])}</text>`).join("");
+    f.svg.innerHTML = g + `<line class="x" y1="${T}" y2="${H - B}" stroke="var(--axis)" visibility="hidden"/>`;
+    const cross = f.svg.querySelector(".x");
+    f.svg.onpointermove = ev => {
+      const r = f.svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W;
+      const i = Math.max(0, Math.min(3, Math.round((px - x(0)) / (x(1) - x(0)))));
+      const have = series.filter(s => i < s.vals.length);
+      if (!have.length) return f.svg.onpointerleave();
+      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+      showTip(f, `${i + 1}. tur` + have.map(s => `<div><i class="dot" style="background:${COLOR[s.k]}"></i>${NAME[s.k]} <b>${fmt(s.vals[i])}</b></div>`).join(""), x(i), T, W, H);
+    };
+    f.svg.onpointerleave = () => { f.tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
+  }
+
+  function bars(el, rows, max, fmt, label) {
+    const W = 600, L = 118, R = 70, RH = 58, H = rows.length * RH + 4;
+    const w = v => v / max * (W - L - R);
+    el.innerHTML = legend(["soar", "actr"]) + "<div></div>" + tableView(["", "Soar", "ACT-R"], rows.map(r => [r.name, fmt(r.soar), fmt(r.actr)]));
+    const f = frame(el.children[1], W, H, label);
+    let g = "";
+    rows.forEach((r, i) => {
+      const y0 = i * RH + 8;
+      g += `<text x="${L - 12}" y="${y0 + 26}" text-anchor="end">${r.name}</text>`;
+      ["soar", "actr"].forEach((k, j) => {
+        const y = y0 + j * 22, bw = w(r[k]), c = Math.min(4, bw);
+        g += `<path d="M${L},${y}h${bw - c}q${c},0 ${c},${c}v${20 - 2 * c}q0,${c} ${-c},${c}h${-(bw - c)}z" fill="${COLOR[k]}"/>`;
+        g += `<text class="v" x="${L + bw + 8}" y="${y + 15}">${fmt(r[k])}</text>`;
+        g += `<rect x="${L}" y="${y - 1}" width="${W - L}" height="22" fill="transparent" data-t="${r.name}, ${NAME[k]}: ${fmt(r[k])}" data-y="${y}" data-x="${L + bw}"/>`;
+      });
+    });
+    f.svg.innerHTML = g + `<line x1="${L}" x2="${L}" y1="0" y2="${H}" stroke="var(--axis)"/>`;
+    f.svg.onpointermove = ev => {
+      const d = ev.target.dataset;
+      if (!d.t) { f.tip.hidden = true; return; }
+      showTip(f, d.t, +d.x, +d.y + 24, W, H);
+    };
+    f.svg.onpointerleave = () => { f.tip.hidden = true; };
+  }
+
+  // ================= 1. live assistant =================
+  const live = {};
+  let runId = 0;
+  const PRESET = { // made-up earlier answers so the audience can see each rule
+    none: [], low: [0, 0, 1, 0, 0, 0], mid: [1, 0, 1, 0, 1, 0], high: [1, 1, 1, 1, 1, 1],
+  };
+  const PRESET_RT = { low: 9, mid: 7, high: 4 };
+
+  function readLimit() {
+    const v = parseFloat($("limit").value);
+    return isFinite(v) && v >= 2 ? Math.min(v, 60) : 8;
+  }
+  function resetLive() {
+    runId++;
+    const p = $("preset").value;
+    live.tutor = new E.Assistant("adaptive", 6, readLimit());
+    live.tutor.episodes = PRESET[p].map(c => ({ item: null, correct: !!c, firstRt: PRESET_RT[p], fb: null }));
+    live.pool = ITEMS.slice(0, +$("pool").value);
+    live.queue = []; live.last = null; live.count = 0; live.phase = "start";
+    $("ask").innerHTML = `<p class="question">Hazır mısınız?</p><p>Süre, soru ekrana gelince başlar. Seçenekleri tıklayın ya da 1–4 tuşlarını kullanın.</p><button class="btn main" id="go">Başla</button>`;
+    $("go").onclick = nextQuestion;
+    brain(null, 0);
+  }
+  function nextQuestion() {
+    runId++;
+    if (!live.queue.length) {
+      live.queue = shuffled(live.pool);
+      if (live.item && live.queue[0] === live.item) live.queue.push(live.queue.shift());
+    }
+    live.item = live.queue.shift(); live.count++;
+    live.k = 0; live.picks = []; live.phase = "answer"; live.firstRt = null;
+    live.t0 = performance.now();
+    brain(null, 0); options();
+  }
+  function options() {
+    const it = live.item, right = it.steps[live.k];
+    const same = shuffled(it.steps.filter(s => s !== right));
+    const other = shuffled([...new Set(ITEMS.filter(o => o.device === it.device && o !== it).flatMap(o => o.steps))].filter(s => !it.steps.includes(s)));
+    live.opts = shuffled([right, ...same.slice(0, 2), ...other, ...same.slice(2)].slice(0, 4));
+    $("ask").innerHTML = `<div class="device">${live.count}. soru, ${it.device}</div><div class="question">${it.question}</div>` +
+      `<ol class="picked">${live.picks.map((s, i) => `<li><span class="n">${i + 1}.</span>${s}</li>`).join("")}</ol>` +
+      `<p>${live.k + 1}. adım hangisi? <span class="small">(toplam ${it.steps.length} adım)</span></p>` +
+      `<div class="opts">${live.opts.map((s, i) => `<button data-i="${i}"><kbd>${i + 1}</kbd>${s}</button>`).join("")}</div>`;
+    $("ask").querySelectorAll(".opts button").forEach(b => { b.onclick = () => pick(+b.dataset.i); });
+  }
+  function pick(i) {
+    if (live.phase !== "answer" || !live.opts[i]) return;
+    const now = performance.now();
+    if (live.k === 0) live.firstRt = (now - live.t0) / 1000;
+    live.picks.push(live.opts[i]); live.k++;
+    if (live.k < live.item.steps.length) return options();
+    const steps = live.item.steps.map((s, k) => ({ ok: s === live.picks[k] }));
+    const res = { steps, correct: steps.every(s => s.ok), firstRt: live.firstRt };
+    const before = live.tutor.episodes.slice(-6);
+    live.tutor.rtLimit = readLimit();
+    const act = live.tutor.step(live.item, res);
+    live.phase = "feedback"; live.last = { res, act, before };
+    feedback();
+    const id = ++runId, quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (quick) brain(live.last, 6);
+    else for (let s = 1; s <= 6; s++) setTimeout(() => { if (id === runId) brain(live.last, s); }, (s - 1) * 450);
+  }
+  function feedback() {
+    const it = live.item, { res, act } = live.last;
+    let h = `<div class="device">${live.count}. soru, ${it.device}</div><div class="question">${it.question}</div>`;
+    if (act.warn) h += `<div class="alert"><b>Güvenlik uyarısı</b><div>“${it.steps[it.safety]}” adımı kaçırıldı.</div>${it.policies.map(p => `<div class="small">${p}: ${DATA.policies[p]}</div>`).join("")}</div>`;
+    h += `<div class="result ${res.correct ? "ok" : "no"}"><b>${res.correct ? "✓ Doğru" : "✗ Yanlış"}</b>`;
+    if (act.fb === "hint" && !res.correct) {
+      const w = res.steps.findIndex(s => !s.ok);
+      h += `İpucu: ${w + 1}. adım “${it.steps[w]}” olmalı.`;
+    }
+    h += "</div>";
+    if (act.fb === "elaborated") h += `<p>Doğru sıra:</p><ol class="steps">${it.steps.map((s, k) => `<li>${s} ${res.steps[k].ok ? '<span class="mark-ok">✓</span>' : `<span class="mark-no">✗ siz: ${live.picks[k]}</span>`}</li>`).join("")}</ol>`;
+    else h += `<p class="small">Cevabınız: ${live.picks.join(" → ")}</p>`;
+    h += `<p class="gap">Geri bildirim türü: <b>${FB[act.fb].toLocaleLowerCase("tr")}</b></p><button class="btn main" id="go">Sonraki soru</button>`;
+    $("ask").innerHTML = h;
+    $("go").onclick = nextQuestion; $("go").focus({ preventScroll: true });
+  }
+  // stage 0 = waiting for an answer; 1..6 = steps of the decision cycle
+  function brain(d, stage) {
+    const eps = d ? d.before : live.tutor.episodes.slice(-6), shown = stage >= 6 ? live.tutor.episodes.slice(-6) : eps;
+    const it = live.item, est = d && d.act.est, act = d && d.act, lim = num(readLimit(), 0);
+    const names = ["Gözle", "Geri çağır", "Tahmin et", "Seç", "Uygula", "Kaydet"];
+    const mem = (from, title, sub, body) => `<div class="mem ${stage < from ? "wait" : ""}"><header><h3>${title}</h3><span class="small">${sub}</span></header><div class="body">${body}</div></div>`;
+    const rule = (on, t) => `<li class="${on ? "fired" : ""}">${t}</li>`;
+    const r = stage >= 3 && est ? est.rule : null;
+    const why = est && (est.acc === null ? "henüz 3 cevap yok" : `doğruluk ${pct(est.acc)}, medyan ${num(est.rt, 1)} sn`);
+    $("brain").innerHTML = `<h2>Asistanın belleği</h2><ol class="cycle">${names.map((n, i) => `<li class="${stage === i + 1 ? "on" : ""}">${n}</li>`).join("")}</ol>` +
+      mem(1, "Çalışma belleği", "şu anki karar", `<dl class="kv"><dt>Cevap</dt><dd>${stage >= 1 ? (d.res.correct ? "Doğru" : `Yanlış (${d.res.steps.filter(s => !s.ok).length} adım)`) : "–"}</dd><dt>İlk adım süresi</dt><dd>${stage >= 1 ? num(d.res.firstRt, 1) + " sn" : "–"}</dd><dt>Tahmini seviye</dt><dd>${stage >= 3 ? LEVEL[est.level] : "–"}</dd><dt>Geri bildirim</dt><dd>${stage >= 4 ? FB[act.fb] : "–"}</dd></dl><div class="small">Dayanak: ${stage >= 3 ? why : "–"}</div>`) +
+      mem(0, "Epizodik bellek", "son 6 cevap", `<div class="eps">${[0, 1, 2, 3, 4, 5].map(i => shown[i] ? `<div class="ep ${shown[i].correct ? "ok" : "no"}"><b>${shown[i].correct ? "✓" : "✗"}</b>${num(shown[i].firstRt, 1)} sn</div>` : `<div class="ep"></div>`).join("")}</div>`) +
+      mem(0, "Prosedürel bellek", "kurallar", `<ul class="rules">${rule(r === "default", "3’ten az cevap → orta kabul et → ipucu")}${rule(r === "low", "Doğruluk %40’ın altında → düşük → tüm adımlar")}${rule(r === "mid", "Arada → orta → ipucu")}${rule(r === "high", `Doğruluk en az %75 ve süre ${lim} sn’den kısa → yüksek → doğru/yanlış`)}${rule(stage >= 4 && act.warn, "Güvenlik adımı kaçtı → uyar ve tüm adımları göster")}</ul>`) +
+      mem(4, "Anlamsal bellek", "soru bankası ve laboratuvar kuralları", stage >= 4 && it ? `${it.steps.length} adımlık doğru sıra; ilgili kurallar: ${it.policies.join(", ")}` : "–");
+  }
+  $("preset").onchange = $("pool").onchange = $("restart").onclick = resetLive;
+  $("limit").onchange = () => { $("limit").value = readLimit(); brain(live.last && live.phase === "feedback" ? live.last : null, live.phase === "feedback" ? 6 : 0); };
+  document.addEventListener("keydown", ev => {
+    if ($("live").hidden || ev.ctrlKey || ev.altKey || ev.metaKey || /^(INPUT|SELECT)$/.test(ev.target.tagName)) return;
+    if (/^[1-4]$/.test(ev.key)) pick(+ev.key - 1);
+  });
+
+  // ================= 2. Soar and ACT-R =================
+  const EXAMPLE = { seed: 285, item: "Q23" }; // set by hand; chosen because it is easy to explain
+  const sim = { seed: EXAMPLE.seed, round: 1, example: true };
+  const byBlock = (arch, level, policy) => DATA.blocks.filter(r => r.arch === arch && r.level === level && r.policy === policy).sort((a, b) => a.block - b.block);
+
+  function runSim() {
+    const level = $("m-level").value, policy = $("m-policy").value, id = $("m-item").value;
+    for (const a of ["soar", "actr"]) sim[a] = E.runStudent(a, level, policy, ITEMS, DATA.params, sim.seed).filter(r => r.item === id);
+    drawSim();
+  }
+  function drawSim() {
+    const level = $("m-level").value, policy = $("m-policy").value, b = sim.round, it = ITEMS.find(i => i.id === $("m-item").value);
+    const isEx = sim.example && level === "low" && policy === "adaptive" && it.id === EXAMPLE.item;
+    $("m-status").innerHTML = `<b>${b}. tur / 4</b> <span class="small">${isEx ? "Seçilmiş örnek: anlatması kolay olduğu için bu öğrenciler seçildi." : `Öğrenci no: ${sim.seed}.`} Ortalamalar sağ alttaki grafikte.</span>`;
+    $("m-next").disabled = b === 4;
+    const act = r => {
+      const w = r.act, why = w.est ? ` <span class="small">(seviye tahmini: ${LEVEL[w.est.level]}${w.override ? "; güvenlik adımı kaçtı" : ""})</span>` : "";
+      return `<div class="say">Asistanın geri bildirimi: <b>${FB[w.fb]}</b>${why}</div>`;
+    };
+    const ok = s => s.ok ? '<span class="mark-ok">✓</span>' : '<span class="mark-no">✗</span>';
+    const head = (k, sub, r) => `<div class="who"><i class="dot" style="background:${COLOR[k]}"></i><h2 style="margin:0">${NAME[k]} öğrencisi</h2></div><p class="small">${sub}</p><p>${r.res.correct ? '<span class="mark-ok">✓ Tüm adımlar doğru</span>' : '<span class="mark-no">✗ Hata var</span>'}, ilk adım <b>${num(r.res.firstRt, 2)} sn</b></p>`;
+    const s = sim.soar[b - 1], a = sim.actr[b - 1];
+    $("p-soar").innerHTML = head("soar", "Kural varsa çalışır, yoksa tıkanır ve seçenekleri dener.", s) + `<div class="scroll"><table><tr><th>Adım</th><th>Ne oldu?</th><th class="num">Süre</th></tr>${s.res.steps.map((x, k) => `<tr><td>${ok(x)} ${it.steps[k]}</td><td>${x.how === "chunk" ? "Kural çalıştı" : `Tıkandı → ${x.nEval} deneme → ${x.ok ? "doğru" : "yanlış"} kural`}</td><td class="num">${num(x.rt, 2)} sn</td></tr>`).join("")}</table></div>` + act(s);
+    const LO = -6, HI = 0, pos = A => Math.max(0, Math.min(1, (A - LO) / (HI - LO))) * 100;
+    $("p-actr").innerHTML = head("actr", "Anı eşiği (siyah çizgi) geçerse hatırlar. Rastgele gürültü sonucu değiştirebilir.", a) + `<div class="scroll"><table><tr><th>Adım</th><th>Anının gücü</th><th>Ne oldu?</th><th class="num">Süre</th></tr>${a.res.steps.map((x, k) => `<tr><td>${ok(x)} ${it.steps[k]}</td><td><div class="act" title="Aktivasyon: ${isFinite(x.A) ? num(x.A, 2) : "yok"}"><i style="width:${pos(x.A)}%"></i><u style="left:${pos(-3)}%"></u></div></td><td>${x.how === "retrieved" ? "Hatırladı" : "Hatırlayamadı, tahmin etti"}</td><td class="num">${num(x.rt, 2)} sn</td></tr>`).join("")}</table></div>` + act(a);
+    const sec = v => num(v, 2), T = [0, 1, 2, 3];
+    lines($("c-one"), ["soar", "actr"].map(k => ({ k, vals: sim[k].slice(0, b).map(r => r.res.firstRt) })), T, sec, "Seçili öğrencilerin tur başına ilk adım süresi");
+    $("c-avg-title").textContent = "150 öğrencinin ortalaması, tüm sorular (sn)";
+    lines($("c-avg"), ["soar", "actr"].map(k => ({ k, vals: byBlock(k, level, policy).map(r => +r.mean_first_rt) })), T, sec, "150 öğrencinin tur başına ortalama ilk adım süresi");
+  }
+  $("m-item").innerHTML = ITEMS.map(i => `<option value="${i.id}">${i.device}: ${i.question}</option>`).join("");
+  $("m-item").value = EXAMPLE.item;
+  for (const id of ["m-level", "m-policy", "m-item"]) $(id).onchange = () => { sim.round = 1; runSim(); };
+  $("m-next").onclick = () => { if (sim.round < 4) { sim.round++; drawSim(); } };
+  $("m-reset").onclick = () => { Object.assign(sim, { seed: EXAMPLE.seed, round: 1, example: true }); $("m-level").value = "low"; $("m-policy").value = "adaptive"; $("m-item").value = EXAMPLE.item; runSim(); };
+  $("m-random").onclick = () => { Object.assign(sim, { seed: 1 + Math.floor(Math.random() * 99999), round: 1, example: false }); runSim(); };
+
+  // ================= 3. results =================
+  const METRIC = {
+    acc_block4: ["Son turda tüm adımları doğru yapma oranı", pct, 1],
+    gain_per_10min: ["10 dakikalık çalışmadaki doğruluk artışı (yüzde puan)", x => num(x * 100, 0), 1.1],
+    session_min: ["Oturum süresi (dakika)", x => num(x, 1), 13],
+    safety_missed_b4: ["Son turda kaçırılan güvenlik adımı oranı", x => "%" + num(x * 100, 1), 0.25],
+  };
+  const NOTE = {
+    acc_block4: { low: "Yalnızca doğru/yanlış demek düşük seviyede yetmiyor. Neyin yanlış olduğunu göstermek büyük fark yaratıyor.", mid: "Fark orta seviyede de sürüyor, ama düşük seviyeye göre daha küçük.", high: "Yüksek seviyede tüm yöntemler %90’ı geçiyor." },
+    gain_per_10min: { low: "Uyarlanan geri bildirim düşük seviyede iki modelde de en verimli yöntem.", mid: "Uyarlanan geri bildirim ACT-R’da birinci, Soar’da ipucunun hemen arkasında.", high: "Tüm adımları göstermek en az verimli yöntem. Bu sonuç, varsaydığımız okuma sürelerine dayanıyor." },
+    session_min: { low: "Tüm adımları göstermek oturumu en çok uzatan yöntem.", mid: "Tüm adımları göstermek oturumu en çok uzatan yöntem.", high: "Tüm adımları göstermek oturumu en çok uzatan yöntem." },
+    safety_missed_b4: { low: "Doğru/yanlış geri bildiriminde güvenlik adımları kaçmaya devam ediyor. Uyarlanan yöntemde oran %1’in altında.", mid: "Doğru/yanlış geri bildiriminde güvenlik adımları kaçmaya devam ediyor. Uyarlanan yöntemde oran %1’in altında.", high: "Oranlar yüksek seviyede her yöntemde düşük." },
+  };
+  function drawResults() {
+    const level = $("r-level").value, m = $("r-metric").value, [title, fmt, max] = METRIC[m];
+    const get = (a, p) => +DATA.conditions.find(r => r.arch === a && r.level === level && r.policy === p)[m];
+    $("c-bars-title").textContent = title;
+    bars($("c-bars"), ["verification", "hint", "elaborated", "adaptive"].map(p => ({ name: FB[p], soar: get("soar", p), actr: get("actr", p) })), max, fmt, title);
+    $("bars-note").textContent = NOTE[m][level];
+    const fit = a => DATA.fit.filter(r => r.arch === a && r.level === level).sort((x, y) => x.block - y.block);
+    $("c-fit-title").textContent = "Modeller gerçek öğrencilere uyuyor mu? (doğruluk)";
+    lines($("c-fit"), [{ k: "soar", vals: fit("soar").map(r => +r.acc_model) }, { k: "actr", vals: fit("actr").map(r => +r.acc_model) }, { k: "real", vals: fit("soar").map(r => +r.acc_target) }], [0, 0.25, 0.5, 0.75, 1], pct, "Modellerin ve gerçek öğrencilerin tur başına doğruluğu");
+    const t = fit("soar"), h = DATA.human;
+    $("fit-note").textContent = `Hayır. Gerçek öğrenciler dört denemede ${pct(+t[0].acc_target)} düzeyinden ${pct(+t[3].acc_target)} düzeyine çıkıyor; modeller çok daha hızlı öğreniyor. Gerçek veride yüksek seviye daha yavaş cevap veriyor (ilk cevap medyanı düşük/orta/yüksek: ${["low", "mid", "high"].map(l => num(h[l].rt, 1)).join(" / ")} sn), modeller bunu öngörmüyor. Gerçek veri matematik sorularından geliyor (ASSISTments). Model eğrileri ipucu ile yapılan kalibrasyondan (40 simüle öğrenci).`;
+  }
+  const CRIT = [
+    ["C1", "Son turda ilk adım, ilk turdan hızlı (24 koşul)", "yes", "24/24"],
+    ["C2", "Seviyeler ilk turda doğru sıralanıyor", "part", "ACT-R’da evet, Soar’da süreler ayrışmıyor"],
+    ["C3", "Geri bildirimin etkisi seviyeye bağlı", "part", "Düşük seviyede evet; yüksek seviyede yöntemler arası fark sınırı aşıyor"],
+    ["C4", "Yüksek seviyede kısa, düşük seviyede ayrıntılı geri bildirim daha verimli", "yes", "İki modelde de"],
+    ["C5", "Uyarlanan yöntem en iyi sabit yöntemin en az %90’ı kadar verimli ve güvenli", "yes", "Tüm seviyelerde"],
+    ["C6", "Soar tek adımda, ACT-R kademeli hızlanıyor", "yes", "En büyük düşüşün payı: Soar 0,99–1,00; ACT-R 0,74–0,80"],
+    ["C7", "Gerçek veriye uyum: doğruluk hatası en çok 0,10", "no", "ACT-R 0,18; Soar 0,24"],
+  ];
+  const MARK = { yes: '<span class="mark-ok">✓ Tuttu</span>', part: "<b>◐ Kısmen</b>", no: '<span class="mark-no">✗ Tutmadı</span>' };
+  $("criteria").innerHTML = `<table><tr><th></th><th>Ölçüt</th><th>Sonuç</th><th>Ayrıntı</th></tr>${CRIT.map(c => `<tr><td>${c[0]}</td><td>${c[1]}</td><td style="white-space:nowrap">${MARK[c[2]]}</td><td>${c[3]}</td></tr>`).join("")}</table>`;
+  $("r-level").onchange = $("r-metric").onchange = drawResults;
+
+  // ================= tabs =================
+  const TABS = ["live", "models", "results"];
+  function show(name) {
+    for (const t of TABS) {
+      $(t).hidden = t !== name;
+      $("t-" + t).setAttribute("aria-selected", t === name);
+      $("t-" + t).tabIndex = t === name ? 0 : -1;
+    }
+    // time spent on another tab must not count as thinking time
+    if (name === "live" && live.phase === "answer" && live.k === 0) live.t0 = performance.now();
+  }
+  TABS.forEach((t, i) => {
+    $("t-" + t).onclick = () => show(t);
+    $("t-" + t).onkeydown = ev => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+      if (d) { const n = TABS[(i + d + 3) % 3]; show(n); $("t-" + n).focus(); }
+    };
+  });
+  resetLive(); runSim(); drawResults(); show("live");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "items": {
+    "Q23": {"device": "Osiloskop", "question": "Ekran görüntüsünü nasıl kaydederim?", "steps": ["USB belleği tak", "Kaydet tuşuna bas", "Görüntü biçimini seç", "Onayla"]},
+    "Q12": {"device": "Lazer kesici", "question": "Kesim sırasında alev çıkarsa ne yaparım?", "steps": ["İşi duraklat", "Kapağı kapalı tut", "Sorumluya haber ver"]},
+    "Q33": {"device": "Güç kaynağı", "question": "Bir devreye nasıl güç veririm?", "steps": ["Çıkışı kapat", "Gerilimi ayarla", "Akım sınırını ayarla", "Kabloları bağla", "Çıkışı aç"]},
+    "Q09": {"device": "Lazer kesici", "question": "Lazer kesiciyi nasıl çalıştırırım?", "steps": ["Eğitim kaydını kontrol et", "Havalandırmayı aç", "Soğutucuyu aç", "Kesiciyi aç", "İşi yükle"]},
+    "Q17": {"device": "Osiloskop", "question": "Bir sinyali nasıl ölçerim?", "steps": ["Probu kanala bağla", "Toprak klipsini tak", "Probu test noktasına değdir", "Autoset tuşuna bas"]},
+    "Q30": {"device": "Lehim istasyonu", "question": "Havya aşırı duman çıkarırsa ne yaparım?", "steps": ["Havyayı standına koy", "İstasyonu kapat", "Sorumluya haber ver"]},
+    "Q02": {"device": "3B yazıcı", "question": "Filamenti nasıl değiştiririm?", "steps": ["Nozulu ısıt", "Filamenti geri çek", "Yeni filamenti tak", "Nozulu temizle"]},
+    "Q05": {"device": "3B yazıcı", "question": "Biten baskıyı nasıl çıkarırım?", "steps": ["Tablanın soğumasını bekle", "Tablayı esnet", "Parçayı kaldır"]},
+    "Q25": {"device": "Lehim istasyonu", "question": "Lehimlemeye nasıl başlarım?", "steps": ["Eğitim kaydını kontrol et", "Duman emiciyi aç", "Sıcaklığı ayarla", "Isınmasını bekle", "Ucu lehimle kapla"]},
+    "Q38": {"device": "Güç kaynağı", "question": "Güç kaynağını güvenli şekilde nasıl kapatırım?", "steps": ["Çıkışı kapat", "Kabloları sök", "Cihazı kapat"]}
+  },
+  "policies": {
+    "P01": "Her cihazdan önce o cihaza özel eğitim gerekir.",
+    "P02": "Lazer kesici operatörü başından ayrılmaz; emniyet kilidi asla devre dışı bırakılmaz.",
+    "P04": "Cihaz beklenmedik davranırsa güvenliyse durdur ve sorumluya haber ver.",
+    "P06": "Sıcak aletler kullanımdan sonra standına konur ve kapatılır.",
+    "P07": "Çıkış, gerilim ve akım sınırları ayarlandıktan sonra açılır."
+  }
+}

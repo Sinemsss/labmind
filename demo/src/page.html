@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabMind demo</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #5c5c5c;
+  --grid: #e7e7e7; --axis: #c2c2c2; --line: #dcdcdc; --wash: #f1f1f1;
+  --soar: #257de0; --actr: #f47230; --real: #00b894;
+  --good: #006c10; --good-bg: #e8f5ea; --bad: #b52627; --bad-bg: #fcebeb;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--soar); outline-offset: 2px; }
+[hidden] { display: none !important; }
+header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1320px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 32px; flex-wrap: wrap; }
+.brand { font-weight: 700; font-size: 22px; padding: 12px 0; }
+.tabs { display: flex; gap: 4px; align-self: stretch; flex-wrap: wrap; }
+.tabs button { border: 0; background: none; padding: 14px 14px 11px; border-bottom: 3px solid transparent; color: var(--ink2); }
+.tabs button[aria-selected=true] { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+main { max-width: 1320px; margin: 0 auto; padding: 14px 24px 40px; }
+h1 { font-size: 26px; line-height: 1.25; margin: 0 0 4px; text-wrap: balance; }
+h2 { font-size: 18px; margin: 0 0 10px; }
+h3 { font-size: 16px; margin: 0; }
+p { margin: 0 0 10px; }
+.lead { color: var(--ink2); margin-bottom: 12px; }
+.small { font-size: 15px; color: var(--ink2); }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-bottom: 16px; }
+.controls label { display: flex; align-items: center; gap: 8px; color: var(--ink2); }
+select, input[type=number] { background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 6px 8px; color: var(--ink); }
+input[type=number] { width: 68px; }
+.btn { border: 1px solid var(--axis); background: var(--surface); border-radius: 6px; padding: 8px 16px; }
+.btn:hover { background: var(--wash); }
+.btn.main { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+.btn.main:hover { background: #3a3a3a; }
+.btn:disabled { opacity: .45; cursor: default; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; min-width: 0; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.live { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: start; }
+
+/* live question */
+.device { color: var(--ink2); }
+.question { font-size: 25px; font-weight: 600; line-height: 1.25; margin: 2px 0 14px; }
+.picked { list-style: none; margin: 0 0 12px; padding: 0; }
+.picked li { display: flex; gap: 10px; padding: 5px 0; }
+.picked .n { color: var(--ink2); min-width: 1.4em; }
+.opts { display: grid; gap: 8px; }
+.opts button { text-align: left; padding: 12px 14px; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface); font-size: 18px; }
+.opts button:hover { background: var(--wash); border-color: var(--ink); }
+.opts kbd { font: inherit; color: var(--ink2); margin-right: 10px; }
+.result { border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; }
+.result.ok { background: var(--good-bg); } .result.no { background: var(--bad-bg); }
+.result b { display: block; font-size: 19px; }
+.alert { border: 2px solid var(--bad); border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; }
+.alert b { color: var(--bad); }
+.steps { margin: 6px 0 0; padding-left: 1.5em; }
+.steps li { padding: 2px 0; }
+.mark-ok { color: var(--good); font-weight: 600; } .mark-no { color: var(--bad); font-weight: 600; }
+
+/* assistant memory */
+.cycle { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0 0 10px; padding: 0; }
+.cycle li { padding: 4px 10px; border-radius: 6px; background: var(--wash); color: var(--ink2); font-size: 15px; transition: background .2s, color .2s; }
+.cycle li.on { background: var(--ink); color: #fff; }
+.mem { border-top: 1px solid var(--line); padding: 8px 0; transition: opacity .2s; }
+.mem:last-child { padding-bottom: 0; }
+.mem header { all: unset; display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px; flex-wrap: wrap; }
+.mem.wait .body { opacity: .35; }
+.kv { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 2px 14px; margin: 0; }
+.kv dt { color: var(--ink2); } .kv dd { margin: 0; font-weight: 600; }
+.eps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.ep { border-radius: 6px; padding: 5px 4px; text-align: center; font-size: 14px; background: var(--wash); color: var(--ink2); min-height: 50px; }
+.ep.ok { background: var(--good-bg); color: var(--good); } .ep.no { background: var(--bad-bg); color: var(--bad); }
+.ep b { display: block; }
+.rules { list-style: none; margin: 0; padding: 0; }
+.rules li { padding: 2px 10px; border-left: 3px solid transparent; color: var(--ink2); }
+.rules li.fired { border-color: var(--ink); background: var(--wash); color: var(--ink); font-weight: 600; }
+
+/* simulated students */
+#models .controls { position: sticky; top: 0; z-index: 3; background: var(--page); padding: 8px 0; margin-bottom: 4px; gap: 10px 14px; }
+#m-item { width: 250px; }
+.who { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; font-weight: 400; color: var(--ink2); font-size: 15px; }
+th, td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.act { position: relative; height: 8px; border-radius: 4px; background: #fde0d1; margin-top: 7px; min-width: 90px; }
+.act i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--actr); }
+.act u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.say { background: var(--wash); border-radius: 6px; padding: 10px 12px; margin: 12px 0 0; }
+.gap { margin-top: 16px; }
+
+/* charts */
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; color: var(--ink2); margin-bottom: 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink2); font-size: 14px; font-variant-numeric: tabular-nums; }
+.chart text.v { fill: var(--ink); font-weight: 600; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 7px 10px; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; z-index: 2; }
+.tip div { display: flex; align-items: center; gap: 7px; }
+details { margin-top: 10px; font-size: 15px; } summary { cursor: pointer; color: var(--ink2); }
+.scroll { overflow-x: auto; }
+@media (max-width: 900px) { .two, .live { grid-template-columns: minmax(0, 1fr); } .bar { gap: 8px 24px; } .brand { padding: 10px 0 0; } }
+@media (max-width: 480px) { .kv { grid-template-columns: auto 1fr; } main, .bar { padding-left: 16px; padding-right: 16px; } .tabs button { padding: 10px 8px 8px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand">LabMind</div>
+  <div class="tabs" role="tablist" aria-label="Demo bölümleri">
+    <button role="tab" id="t-live" aria-controls="live">1. Canlı asistan</button>
+    <button role="tab" id="t-models" aria-controls="models">2. Soar ve ACT-R</button>
+    <button role="tab" id="t-results" aria-controls="results">3. Sonuçlar</button>
+  </div>
+</div></header>
+<main>
+  <section id="live" role="tabpanel" aria-labelledby="t-live">
+    <h1>Öğrenci sizsiniz, asistan seviyenizi tahmin ediyor</h1>
+    <p class="lead">Adımları doğru sırayla seçin. Asistan son cevaplarınıza bakarak ne kadar ayrıntılı geri bildirim vereceğine karar verir.</p>
+    <div class="controls">
+      <label>Geçmiş cevaplar
+        <select id="preset"><option value="none">Boş</option><option value="low">Örnek: zorlanan öğrenci</option><option value="mid">Örnek: orta öğrenci</option><option value="high">Örnek: iyi öğrenci</option></select></label>
+      <label>Soru sayısı
+        <select id="pool"><option value="3">3 (tekrarlı)</option><option value="10">10 (tekrarlı)</option></select></label>
+      <label>Hız eşiği (sn) <input id="limit" type="number" min="2" max="60" step="1" value="8"></label>
+      <button class="btn" id="restart">Baştan başla</button>
+    </div>
+    <div class="live">
+      <div class="panel" id="ask"></div>
+      <div class="panel" id="brain"></div>
+    </div>
+    <p class="small gap">Hız eşiği simülasyonda 2 saniyedir. Gerçek bir insan soruyu okuduğu için bu bölümde daha uzun tutuldu. Laboratuvar yönergeleri kurgusaldır.</p>
+  </section>
+
+  <section id="models" role="tabpanel" aria-labelledby="t-models" hidden>
+    <h1>Aynı davranış, iki farklı açıklama</h1>
+    <p class="lead">İki simüle öğrenci aynı soruyu dört turda çözer. Soar bir kural oluşturur ve hemen hızlanır. ACT-R’da anı her tekrarla biraz daha güçlenir.</p>
+    <div class="controls">
+      <label>Seviye <select id="m-level"><option value="low">Düşük</option><option value="mid">Orta</option><option value="high">Yüksek</option></select></label>
+      <label>Geri bildirim <select id="m-policy"><option value="adaptive">Uyarlanan</option><option value="verification">Doğru/yanlış</option><option value="hint">İpucu</option><option value="elaborated">Tüm adımlar</option></select></label>
+      <label>Soru <select id="m-item"></select></label>
+      <button class="btn" id="m-random">Rastgele öğrenci</button>
+      <button class="btn" id="m-reset">Başa dön</button>
+      <button class="btn main" id="m-next">Sonraki tur</button>
+    </div>
+    <p id="m-status" aria-live="polite"></p>
+    <div class="two">
+      <div class="panel" id="p-soar"></div>
+      <div class="panel" id="p-actr"></div>
+    </div>
+    <div class="two gap">
+      <div class="panel"><h2>Bu öğrencilerin ilk adım süresi (sn)</h2><div id="c-one"></div></div>
+      <div class="panel"><h2 id="c-avg-title"></h2><div id="c-avg"></div></div>
+    </div>
+  </section>
+
+  <section id="results" role="tabpanel" aria-labelledby="t-results" hidden>
+    <h1>144.000 simüle deneme ne gösteriyor?</h1>
+    <p class="lead">2 mimari, 3 seviye, 4 geri bildirim türü ve hücre başına 150 simüle öğrenci.</p>
+    <div class="controls">
+      <label>Seviye <select id="r-level"><option value="low">Düşük</option><option value="mid">Orta</option><option value="high">Yüksek</option></select></label>
+      <label>Ölçü <select id="r-metric"><option value="acc_block4">Son tur doğruluğu</option><option value="gain_per_10min">10 dakikada kazanım</option><option value="session_min">Oturum süresi</option><option value="safety_missed_b4">Kaçırılan güvenlik adımı</option></select></label>
+    </div>
+    <div class="two">
+      <div class="panel"><h2 id="c-bars-title"></h2><div id="c-bars"></div><p class="say" id="bars-note"></p></div>
+      <div class="panel"><h2 id="c-fit-title"></h2><div id="c-fit"></div><p class="say" id="fit-note"></p></div>
+    </div>
+    <div class="panel gap"><h2>Önceden belirlenen ölçütler</h2><div class="scroll" id="criteria"></div></div>
+  </section>
+</main>
+<script>/*__ENGINE__*/</script>
+<script>/*__DATA__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>
